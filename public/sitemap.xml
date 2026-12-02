@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <!-- Main Pages -->
+  <url><loc>https://casmura.netlify.app/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://casmura.netlify.app/products</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://casmura.netlify.app/case-studies</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://casmura.netlify.app/automation</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/contact</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+
+  <!-- Product-Wise Pages -->
+  <url><loc>https://casmura.netlify.app/products/blackout-curtains</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/products/sheer-curtains</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/products/roller-blinds</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/products/roman-blinds</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://casmura.netlify.app/products/timber-venetian-blinds</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://casmura.netlify.app/products/honeycomb-cellular-blinds</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://casmura.netlify.app/products/zebra-combi-blinds</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://casmura.netlify.app/products/panel-glide-blinds</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://casmura.netlify.app/products/outdoor-drapery</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/products/monsoon-blinds</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/products/zip-track-blinds</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/products/bamboo-natural-blinds</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://casmura.netlify.app/products/bioclimatic-pergolas</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/products/tensile-shade-sails</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://casmura.netlify.app/products/retractable-awnings</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://casmura.netlify.app/products/contract-wallcoverings</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+  <url><loc>https://casmura.netlify.app/products/hospitality-upholstery</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
+
+  <!-- Case-Study-Wise Pages -->
+  <url><loc>https://casmura.netlify.app/case-studies/hotel-jordan-maldives</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/case-studies/agra-hotel-seychelles</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/case-studies/taj-bentota-resort-spa</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/case-studies/cinnamon-dhonveli-resort</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/case-studies/six-senses-resort</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://casmura.netlify.app/case-studies/kuramathi-maldives</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+</urlset>
