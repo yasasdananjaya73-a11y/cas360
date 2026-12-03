@@ -6,18 +6,20 @@ interface LocationsDisplayProps {
   align?: 'left' | 'center';
   size?: 'xs' | 'sm' | 'md';
   tone?: 'navy' | 'slate';
+  /** Controls grid column density so narrow sidebar cards never clip or overflow */
+  columns?: 'sidebar' | 'standard';
 }
 
 /**
- * Renders international service regions / countries in a clean, zero-pill editorial wrap
- * with subtle static champagne-gold dividers—eliminating awkward orphan trailing `|` pipes
- * when lines wrap across viewports.
+ * Renders international service regions / countries in a clean, zero-pill editorial grid
+ * with crisp vertical column alignment and zero horizontal clipping across all viewports.
  */
 export function LocationsDisplay({
   locations,
   align = 'left',
   size = 'sm',
   tone = 'slate',
+  columns = 'standard',
 }: LocationsDisplayProps) {
   const items = Array.isArray(locations)
     ? locations.map((s) => s.trim()).filter(Boolean)
@@ -25,7 +27,7 @@ export function LocationsDisplay({
 
   const sizeClass =
     size === 'md'
-      ? 'text-sm sm:text-[15px] font-semibold'
+      ? 'text-[13px] sm:text-[15px] font-semibold'
       : size === 'xs'
       ? 'text-xs'
       : 'text-[13px]';
@@ -38,11 +40,11 @@ export function LocationsDisplay({
 
   if (align === 'center') {
     return (
-      <ul className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1.5">
+      <ul className="flex flex-wrap items-center justify-center gap-x-3.5 sm:gap-x-4 gap-y-1.5">
         {items.map((place) => (
           <li
             key={place}
-            className={`inline-flex items-center gap-2 whitespace-nowrap ${sizeClass} ${toneClass}`}
+            className={`inline-flex items-center gap-1.5 sm:gap-2 whitespace-nowrap ${sizeClass} ${toneClass}`}
           >
             <span
               aria-hidden="true"
@@ -55,18 +57,23 @@ export function LocationsDisplay({
     );
   }
 
+  const gridClass =
+    columns === 'sidebar'
+      ? 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3'
+      : 'grid-cols-2 sm:grid-cols-3';
+
   return (
-    <ul className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-[repeat(5,max-content)] md:grid-cols-[repeat(5,max-content)] gap-x-3.5 gap-y-2 items-center">
+    <ul className={`w-full max-w-full grid ${gridClass} gap-x-4 gap-y-2 items-center`}>
       {items.map((place) => (
         <li
           key={place}
-          className={`inline-flex items-center gap-1.5 whitespace-nowrap ${sizeClass} ${toneClass}`}
+          className={`min-w-0 inline-flex items-center gap-1.5 ${sizeClass} ${toneClass}`}
         >
           <span
             aria-hidden="true"
             className="w-1 h-1 rounded-full bg-[#C5A15B] shrink-0"
           />
-          <span>{place}</span>
+          <span className="truncate">{place}</span>
         </li>
       ))}
     </ul>

@@ -550,47 +550,55 @@ export function ProductsPage({
         }
       />
 
-      {/* Main Collection Taxonomy Filter Bar (4 Main Categories from PDF 2) */}
-      <section className="border-b border-[#00214A]/10 glass-ambient-light py-5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div className="glass-tabs inline-flex flex-wrap items-center gap-1 p-1 rounded-lg">
-              {TAXONOMY_TABS.map((cat) => (
-                <button
-                  key={cat.value}
-                  type="button"
-                  onClick={() => onChangeTaxonomy(cat.value)}
-                  className={`px-3.5 py-2 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                    activeTaxonomy === cat.value
-                      ? 'bg-[#00214A] text-white shadow-sm'
-                      : 'text-slate-700 hover:text-[#00214A]'
-                  }`}
-                >
-                  {cat.label}
-                </button>
-              ))}
+      {/* Main Collection Taxonomy Filter Bar (Single-row horizontally scrollable on mobile) */}
+      <section className="border-b border-[#00214A]/10 glass-ambient-light py-4 sm:py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-3 sm:space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4">
+            <div className="relative w-full lg:w-auto">
+              <div className="w-full overflow-x-auto casmura-hide-scrollbar -mx-1 px-1">
+                <div className="glass-tabs inline-flex flex-nowrap lg:flex-wrap items-center gap-1 p-1 rounded-lg min-w-max lg:min-w-0">
+                  {TAXONOMY_TABS.map((cat) => (
+                    <button
+                      key={cat.value}
+                      type="button"
+                      onClick={() => onChangeTaxonomy(cat.value)}
+                      className={`px-3 sm:px-3.5 py-2 rounded-md text-[12px] sm:text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                        activeTaxonomy === cat.value
+                          ? 'bg-[#00214A] text-white shadow-sm'
+                          : 'text-slate-700 hover:text-[#00214A]'
+                      }`}
+                    >
+                      {cat.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div
+                aria-hidden="true"
+                className="lg:hidden pointer-events-none absolute inset-y-0 right-0 w-7 bg-gradient-to-l from-[#F7F6F2] to-transparent"
+              />
             </div>
 
             {/* Search & Motorization Filter */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-              <div className="relative">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
+              <div className="relative flex-1 sm:flex-initial">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search pergola, sheer, NFPA 701..."
-                  className="pl-9 pr-3.5 py-2 rounded-md border border-slate-300 bg-white text-sm text-[#00214A] w-full sm:w-64 focus:outline-2 focus:outline-[#C5A15B]"
+                  className="pl-9 pr-3.5 py-2.5 sm:py-2 rounded-md border border-slate-300 bg-white text-sm text-[#00214A] w-full sm:w-64 focus:outline-2 focus:outline-[#C5A15B]"
                 />
               </div>
 
-              <div className="inline-flex items-center gap-2 bg-white border border-slate-300 rounded-md px-3 py-2">
-                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500" />
+              <div className="inline-flex items-center gap-2 bg-white border border-slate-300 rounded-md px-3 py-2.5 sm:py-2">
+                <SlidersHorizontal className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                 <select
                   value={motorFilter}
                   onChange={(e) => setMotorFilter(e.target.value)}
                   aria-label="Filter by operation type"
-                  className="text-xs font-semibold text-[#00214A] bg-transparent focus:outline-none cursor-pointer"
+                  className="w-full sm:w-auto text-xs font-semibold text-[#00214A] bg-transparent focus:outline-none cursor-pointer"
                 >
                   <option value="All">All Operations</option>
                   <option value="Motorized">Motorized / BMS Ready</option>

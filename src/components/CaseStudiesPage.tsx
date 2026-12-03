@@ -58,6 +58,7 @@ interface GalleryCaseCardProps {
   prefersReduced: boolean;
   onOpenCaseStudyPage: (project: ProjectCaseStudy) => void;
   disableReveal?: boolean;
+  compactMobile?: boolean;
 }
 
 /**
@@ -70,6 +71,7 @@ function GalleryCaseCard({
   prefersReduced,
   onOpenCaseStudyPage,
   disableReveal = false,
+  compactMobile = false,
 }: GalleryCaseCardProps) {
   const slug = getEffectiveSlug(project);
   const href = buildRoutePath('case-studies', slug);
@@ -84,7 +86,7 @@ function GalleryCaseCard({
     <a
       href={href}
       onClick={handleClick}
-      className="w-full h-full rounded-2xl overflow-hidden bg-[#00214A] text-white border border-[#C5A15B]/25 hover:border-[#C5A15B] shadow-md hover:shadow-[0_22px_44px_-16px_rgba(0,33,74,0.45)] transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A15B]"
+      className="w-full h-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#00214A] text-white border border-[#C5A15B]/25 hover:border-[#C5A15B] shadow-md hover:shadow-[0_22px_44px_-16px_rgba(0,33,74,0.45)] transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A15B]"
       aria-label={`Open ${project.title} case study`}
     >
       <div className="flex-1 flex flex-col">
@@ -96,25 +98,55 @@ function GalleryCaseCard({
           />
         </div>
 
-        <div className="p-6 flex-1 flex flex-col justify-between space-y-4">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#C5A15B]">
+        <div
+          className={
+            compactMobile
+              ? 'p-3 sm:p-6 flex-1 flex flex-col justify-between space-y-2 sm:space-y-4'
+              : 'p-4 sm:p-6 flex-1 flex flex-col justify-between space-y-3 sm:space-y-4'
+          }
+        >
+          <div className={compactMobile ? 'space-y-1.5 sm:space-y-3' : 'space-y-2.5 sm:space-y-3'}>
+            <div
+              className={`flex items-center gap-1.5 sm:gap-2 font-bold uppercase tracking-[0.12em] sm:tracking-[0.14em] text-[#C5A15B] ${
+                compactMobile ? 'text-[9.5px] sm:text-[11px]' : 'text-[10.5px] sm:text-[11px]'
+              }`}
+            >
               <span>{project.systemCategory}</span>
               <span aria-hidden="true">·</span>
               <span>{project.year}</span>
             </div>
 
-            <h3 className="font-display text-xl font-bold text-white leading-snug group-hover:text-[#F3DFB4] transition-colors">
+            <h3
+              className={`font-display font-bold text-white leading-snug group-hover:text-[#F3DFB4] transition-colors ${
+                compactMobile
+                  ? 'text-[13px] sm:text-xl line-clamp-2 sm:line-clamp-none'
+                  : 'text-lg sm:text-xl'
+              }`}
+            >
               {project.title}
             </h3>
 
-            <p className="text-sm text-slate-200/90 leading-relaxed line-clamp-3">
+            <p
+              className={`text-slate-200/90 leading-relaxed ${
+                compactMobile
+                  ? 'text-[11px] sm:text-sm line-clamp-2 sm:line-clamp-3'
+                  : 'text-[13px] sm:text-sm line-clamp-3'
+              }`}
+            >
               {project.shortDescription}
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 text-xs text-slate-300 pt-1">
-            <MapPin className="w-3.5 h-3.5 text-[#C5A15B] shrink-0" />
+          <div
+            className={`flex items-center gap-1 sm:gap-1.5 text-slate-300 pt-0.5 ${
+              compactMobile ? 'text-[10px] sm:text-xs' : 'text-xs'
+            }`}
+          >
+            <MapPin
+              className={`text-[#C5A15B] shrink-0 ${
+                compactMobile ? 'w-3 h-3 sm:w-3.5 sm:h-3.5' : 'w-3.5 h-3.5'
+              }`}
+            />
             <span className="truncate">
               {project.location}, {project.country}
             </span>
@@ -122,13 +154,23 @@ function GalleryCaseCard({
         </div>
       </div>
 
-      <div className="px-6 py-4 border-t border-white/10 bg-[#001B3D]/70 flex items-center justify-between gap-3 text-xs">
-        <span className="text-slate-300 truncate">
+      <div
+        className={`border-t border-white/10 bg-[#001B3D]/70 flex items-center justify-between gap-2 ${
+          compactMobile
+            ? 'px-3 py-2.5 sm:px-6 sm:py-4 text-[10.5px] sm:text-xs'
+            : 'px-4 sm:px-6 py-3.5 sm:py-4 text-xs'
+        }`}
+      >
+        <span
+          className={`text-slate-300 truncate ${
+            compactMobile ? 'hidden sm:inline' : 'inline'
+          }`}
+        >
           {(project.systemsInstalled || []).join(' · ')}
         </span>
-        <span className="inline-flex items-center gap-1.5 font-bold text-white group-hover:text-[#C5A15B] transition-colors shrink-0">
+        <span className="inline-flex items-center gap-1 sm:gap-1.5 font-bold text-white group-hover:text-[#C5A15B] transition-colors shrink-0">
           <span>Read More</span>
-          <Play className="w-2.5 h-2.5 fill-[#C5A15B] text-[#C5A15B]" />
+          <Play className="w-2 h-2 sm:w-2.5 sm:h-2.5 fill-[#C5A15B] text-[#C5A15B]" />
         </span>
       </div>
     </a>
@@ -227,9 +269,9 @@ function EditorialSpotlight({
       </div>
 
       {/* Right Editorial Narrative + Inspect Project Brief Modal Button */}
-      <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between space-y-6 bg-white/95">
-        <EditorialReveal immediate delay={0.05} direction="left" className="space-y-3.5">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-[#8C6B2D]">
+      <div className="lg:col-span-6 p-5 sm:p-10 flex flex-col justify-between space-y-5 sm:space-y-6 bg-white/95">
+        <EditorialReveal immediate delay={0.05} direction="left" className="space-y-3 sm:space-y-3.5">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] sm:text-xs font-bold uppercase tracking-[0.12em] text-[#8C6B2D]">
             <span>{project.systemCategory}</span>
             <span aria-hidden="true">·</span>
             <span>
@@ -237,11 +279,11 @@ function EditorialSpotlight({
             </span>
           </div>
 
-          <h1 className="font-display text-2xl sm:text-3xl lg:text-[34px] font-bold text-[#00214A] leading-tight tracking-tight">
+          <h1 className="font-display text-[22px] sm:text-3xl lg:text-[34px] font-bold text-[#00214A] leading-tight tracking-tight [text-wrap:balance]">
             {project.title}
           </h1>
 
-          <div className="space-y-3 text-sm text-slate-600 leading-relaxed">
+          <div className="space-y-2.5 sm:space-y-3 text-[13.5px] sm:text-sm text-slate-600 leading-relaxed">
             {paragraphs.map((para, pIdx) => (
               <p key={pIdx}>{para}</p>
             ))}
@@ -332,69 +374,81 @@ function MoreCaseStudiesSlider({
     });
   };
 
+  const hasOverflow = canScrollPrev || canScrollNext;
+
+  // On mobile (< sm): show 2 cards side-by-side when 2+ exist, with edge peek if > 2 exist
+  const mobileCardWidthClass =
+    projects.length === 1
+      ? 'w-full max-w-[340px]'
+      : projects.length === 2
+      ? 'w-[calc((100%-12px)/2)]'
+      : 'w-[calc((100%-28px)/2)]';
+
   return (
-    <section className="pb-16 lg:pb-20 overflow-hidden">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-7">
-        {/* Clean Header Bar (No Top Arrow Buttons) */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-4 border-b border-[#00214A]/12">
+    <section className="pb-14 sm:pb-16 lg:pb-20 overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-5 sm:space-y-7">
+        {/* Clean Header Bar */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2.5 sm:gap-3 pb-3.5 sm:pb-4 border-b border-[#00214A]/12">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#8C6B2D]">
+            <p className="text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] text-[#8C6B2D]">
               {kicker}
             </p>
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#00214A] mt-1">
+            <h2 className="font-display text-[22px] sm:text-3xl font-bold text-[#00214A] mt-0.5 sm:mt-1">
               More Case Studies
             </h2>
           </div>
 
-          <p className="text-xs text-slate-600">
-            Showing {projects.length} hospitality &amp; contract{' '}
-            {projects.length === 1 ? 'installation' : 'installations'}
-          </p>
+          <div className="flex items-center justify-between sm:justify-end gap-3">
+            <p className="text-[11.5px] sm:text-xs text-slate-600">
+              Showing {projects.length} hospitality &amp; contract{' '}
+              {projects.length === 1 ? 'installation' : 'installations'}
+            </p>
+            {projects.length > 2 && hasOverflow && (
+              <span className="sm:hidden inline-flex items-center gap-1 text-[11px] font-semibold text-[#8C6B2D] whitespace-nowrap shrink-0">
+                <span>{canScrollNext ? 'Swipe for more' : 'Swipe back'}</span>
+                <ChevronRight
+                  className={`w-3.5 h-3.5 transition-transform ${
+                    canScrollNext ? '' : 'rotate-180'
+                  }`}
+                />
+              </span>
+            )}
+          </div>
         </div>
 
-        {/* Horizontal Manual Slider with Left & Right Edge Arrow Controls */}
+        {/* Horizontal Manual Slider — Subtle Frosted Controls Over Photo Zone on Desktop/Tablet Only */}
         <div className="relative">
-          {projects.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={() => scrollByCards(-1)}
-                disabled={!canScrollPrev}
-                aria-label="Slide to previous case studies"
-                className={`absolute left-2 sm:-left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full border flex items-center justify-center transition-all duration-200 ${
-                  canScrollPrev
-                    ? 'bg-[#00214A]/95 hover:bg-[#00214A] text-white border-[#C5A15B]/80 hover:border-[#C5A15B] hover:scale-105 cursor-pointer shadow-[0_14px_30px_-8px_rgba(0,33,74,0.6)]'
-                    : 'bg-white/90 text-slate-400 border-[#00214A]/15 shadow-sm cursor-not-allowed'
-                }`}
-              >
-                <ChevronLeft className="w-5 h-5" />
-              </button>
+          {canScrollPrev && (
+            <button
+              type="button"
+              onClick={() => scrollByCards(-1)}
+              aria-label="Slide to previous case studies"
+              className="hidden sm:flex absolute left-2.5 top-[92px] md:top-[104px] lg:top-[116px] z-20 w-9 h-9 md:w-10 md:h-10 rounded-full bg-[#00214A]/58 hover:bg-[#00214A]/92 backdrop-blur-md text-white border border-white/35 hover:border-[#C5A15B] items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer shadow-[0_10px_24px_-6px_rgba(0,20,48,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A15B]"
+            >
+              <ChevronLeft className="w-4 h-4 md:w-5 md:h-5" />
+            </button>
+          )}
 
-              <button
-                type="button"
-                onClick={() => scrollByCards(1)}
-                disabled={!canScrollNext}
-                aria-label="Slide to next case studies"
-                className={`absolute right-2 sm:-right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 rounded-full border flex items-center justify-center transition-all duration-200 ${
-                  canScrollNext
-                    ? 'bg-[#00214A]/95 hover:bg-[#00214A] text-white border-[#C5A15B]/80 hover:border-[#C5A15B] hover:scale-105 cursor-pointer shadow-[0_14px_30px_-8px_rgba(0,33,74,0.6)]'
-                    : 'bg-white/90 text-slate-400 border-[#00214A]/15 shadow-sm cursor-not-allowed'
-                }`}
-              >
-                <ChevronRight className="w-5 h-5" />
-              </button>
-            </>
+          {canScrollNext && (
+            <button
+              type="button"
+              onClick={() => scrollByCards(1)}
+              aria-label="Slide to next case studies"
+              className="hidden sm:flex absolute right-2.5 top-[92px] md:top-[104px] lg:top-[116px] z-20 w-9 h-9 md:w-10 md:h-10 rounded-full bg-[#00214A]/58 hover:bg-[#00214A]/92 backdrop-blur-md text-white border border-white/35 hover:border-[#C5A15B] items-center justify-center transition-all duration-200 hover:scale-105 cursor-pointer shadow-[0_10px_24px_-6px_rgba(0,20,48,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A15B]"
+            >
+              <ChevronRight className="w-4 h-4 md:w-5 md:h-5" />
+            </button>
           )}
 
           <div
             ref={trackRef}
             aria-label="More Case Studies horizontal gallery"
-            className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-3 casmura-hide-scrollbar touch-pan-x"
+            className="flex gap-3 sm:gap-6 overflow-x-auto snap-x snap-mandatory pb-2 sm:pb-3 casmura-hide-scrollbar touch-pan-x"
           >
             {projects.map((project, idx) => (
               <div
                 key={project.id}
-                className="shrink-0 snap-start w-[86vw] sm:w-[340px] lg:w-[calc((100%-48px)/3)] flex"
+                className={`shrink-0 snap-start ${mobileCardWidthClass} sm:w-[330px] lg:w-[calc((100%-48px)/3)] flex`}
               >
                 <GalleryCaseCard
                   project={project}
@@ -402,6 +456,7 @@ function MoreCaseStudiesSlider({
                   prefersReduced={prefersReduced}
                   onOpenCaseStudyPage={onOpenCaseStudyPage}
                   disableReveal
+                  compactMobile
                 />
               </div>
             ))}
@@ -583,26 +638,28 @@ export function CaseStudiesPage({
       />
 
       {/* Filter Bar (All Systems + Category Tabs + Country Selector) */}
-      <section className="glass-ambient-light border-b border-[#00214A]/10 py-5">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-4">
-          <div className="glass-tabs inline-flex flex-wrap items-center gap-1 p-1 rounded-lg">
-            {SYSTEM_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                type="button"
-                onClick={() => setSystemFilter(cat)}
-                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
-                  systemFilter === cat
-                    ? 'bg-[#00214A] text-white shadow-sm'
-                    : 'text-slate-700 hover:text-[#00214A]'
-                }`}
-              >
-                {cat === 'All' ? 'All Systems' : cat}
-              </button>
-            ))}
+      <section className="glass-ambient-light border-b border-[#00214A]/10 py-4 sm:py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+          <div className="w-full sm:w-auto overflow-x-auto casmura-hide-scrollbar -mx-1 px-1">
+            <div className="glass-tabs inline-flex flex-nowrap items-center gap-1 p-1 rounded-lg min-w-max">
+              {SYSTEM_CATEGORIES.map((cat) => (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setSystemFilter(cat)}
+                  className={`px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                    systemFilter === cat
+                      ? 'bg-[#00214A] text-white shadow-sm'
+                      : 'text-slate-700 hover:text-[#00214A]'
+                  }`}
+                >
+                  {cat === 'All' ? 'All Systems' : cat}
+                </button>
+              ))}
+            </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-between sm:justify-end gap-2">
             <label htmlFor="country-select" className="text-xs font-semibold text-slate-500">
               Destination:
             </label>
@@ -610,7 +667,7 @@ export function CaseStudiesPage({
               id="country-select"
               value={countryFilter}
               onChange={(e) => setCountryFilter(e.target.value)}
-              className="bg-white border border-slate-300 rounded-md px-3 py-1.5 text-xs font-semibold text-[#00214A] cursor-pointer"
+              className="bg-white border border-slate-300 rounded-md px-3 py-2 sm:py-1.5 text-xs font-semibold text-[#00214A] cursor-pointer"
             >
               {countries.map((c) => (
                 <option key={c} value={c}>

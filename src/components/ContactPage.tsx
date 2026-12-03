@@ -181,14 +181,15 @@ export function ContactPage({
                 <div className="space-y-4 text-sm">
                   <div className="flex items-start gap-3">
                     <MapPin className="w-4 h-4 text-[#C5A15B] shrink-0 mt-1" />
-                    <div className="min-w-0">
+                    <div className="flex-1 min-w-0">
                       <p className="font-semibold text-[#00214A]">Casmura Contract</p>
-                      <div className="mt-1">
+                      <div className="mt-1.5">
                         <LocationsDisplay
                           locations={contactAddress}
                           align="left"
                           size="xs"
                           tone="slate"
+                          columns="sidebar"
                         />
                       </div>
                     </div>
@@ -359,17 +360,17 @@ export function ContactPage({
             ) : activeTab === 'rfq' ? (
               <form onSubmit={handleSubmit} className="space-y-6">
                 {/* Step Indicator */}
-                <div className="grid grid-cols-3 gap-2 text-[11px] font-bold uppercase tracking-wider">
+                <div className="grid grid-cols-3 gap-1.5 sm:gap-2 text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider">
                   {[
-                    { num: 1, label: '01. Project Profile' },
-                    { num: 2, label: '02. Shading & BMS Scope' },
-                    { num: 3, label: '03. Contact & Submit' },
+                    { num: 1, shortLabel: '01. Profile', label: '01. Project Profile' },
+                    { num: 2, shortLabel: '02. Scope', label: '02. Shading & BMS Scope' },
+                    { num: 3, shortLabel: '03. Submit', label: '03. Contact & Submit' },
                   ].map((s) => (
                     <button
                       key={s.num}
                       type="button"
                       onClick={() => setStep(s.num as 1 | 2 | 3)}
-                      className={`py-2 px-3 rounded text-left border transition-colors cursor-pointer ${
+                      className={`py-2 px-2 sm:px-3 rounded text-center sm:text-left border transition-colors cursor-pointer whitespace-nowrap truncate ${
                         step === s.num
                           ? 'bg-[#C5A15B]/25 border-[#C5A15B] text-white'
                           : step > s.num
@@ -377,7 +378,8 @@ export function ContactPage({
                           : 'bg-transparent border-white/15 text-white/75'
                       }`}
                     >
-                      {s.label}
+                      <span className="sm:hidden">{s.shortLabel}</span>
+                      <span className="hidden sm:inline">{s.label}</span>
                     </button>
                   ))}
                 </div>

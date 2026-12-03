@@ -46,7 +46,7 @@ export function Footer({ siteContent, onNavigate, onOpenCookieSettings }: Footer
 
           <nav
             aria-label="Footer Navigation"
-            className="flex flex-wrap items-center gap-x-7 gap-y-2 text-sm text-white/85"
+            className="w-full md:w-auto flex flex-nowrap sm:flex-wrap items-center justify-between sm:justify-start gap-x-2.5 sm:gap-x-7 gap-y-2 text-[12px] sm:text-sm text-white/85 overflow-x-auto casmura-hide-scrollbar"
           >
             {FOOTER_LINKS.map((item) => (
               <a
@@ -56,7 +56,7 @@ export function Footer({ siteContent, onNavigate, onOpenCookieSettings }: Footer
                   e.preventDefault();
                   onNavigate(item.page);
                 }}
-                className="hover:text-[#C5A15B] transition-colors cursor-pointer whitespace-nowrap"
+                className="py-1 hover:text-[#C5A15B] transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {item.label}
               </a>

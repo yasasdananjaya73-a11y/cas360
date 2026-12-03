@@ -202,7 +202,7 @@ export function HomePage({
       {/* BAND 1: Signature Cinematic Luxury Hospitality Video / Photo Hero */}
       <section
         ref={heroSectionRef}
-        className="relative min-h-[540px] h-[72vh] sm:h-[78vh] lg:h-[84vh] max-h-[820px] w-full overflow-hidden bg-[#00214A]"
+        className="relative min-h-[460px] h-[66svh] sm:h-[78vh] lg:h-[84vh] max-h-[820px] w-full overflow-hidden bg-[#00214A]"
       >
         <motion.div
           style={prefersReducedMotion ? undefined : { scale: heroMediaScale, y: heroMediaY }}
@@ -245,16 +245,16 @@ export function HomePage({
           style={prefersReducedMotion ? undefined : { y: heroContentY, opacity: heroContentOpacity }}
           className="relative z-10 h-full flex flex-col items-center justify-center px-5 sm:px-6 text-center will-change-transform"
         >
-          <div className="max-w-3xl space-y-4 sm:space-y-5">
+          <div className="max-w-3xl space-y-3.5 sm:space-y-5">
             <EditorialReveal immediate delay={0.04} duration={0.62} distance={14}>
-              <h1 className="font-hero-manrope text-white text-[34px] sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.02em] leading-[1.12] [text-wrap:balance] whitespace-pre-line drop-shadow-[0_4px_26px_rgba(0,12,30,0.62)]">
+              <h1 className="font-hero-manrope text-white text-[32px] sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.02em] leading-[1.12] [text-wrap:balance] whitespace-pre-line drop-shadow-[0_4px_26px_rgba(0,12,30,0.62)]">
                 {siteContent.heroHeadline}
               </h1>
             </EditorialReveal>
 
             {siteContent.heroSubheadline && (
               <EditorialReveal immediate delay={0.14} duration={0.58} distance={10}>
-                <p className="max-w-lg mx-auto text-xs sm:text-sm md:text-[15px] text-white/85 font-medium tracking-[0.03em] leading-relaxed drop-shadow-[0_2px_12px_rgba(0,12,30,0.55)]">
+                <p className="max-w-md sm:max-w-lg mx-auto text-[13px] sm:text-sm md:text-[15px] text-white/88 font-medium tracking-[0.02em] sm:tracking-[0.03em] leading-relaxed drop-shadow-[0_2px_12px_rgba(0,12,30,0.55)]">
                   {siteContent.heroSubheadline}
                 </p>
               </EditorialReveal>
@@ -278,15 +278,15 @@ export function HomePage({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Copy, KPIs & Dual Actions */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="space-y-4">
+            <div className="lg:col-span-5 space-y-5 sm:space-y-6">
+              <div className="space-y-3 sm:space-y-4">
                 <EditorialReveal delay={0}>
-                  <h2 className="font-display text-3xl sm:text-4xl font-bold leading-[1.18] tracking-tight [text-wrap:balance]">
+                  <h2 className="font-display text-[25px] sm:text-4xl font-bold leading-[1.18] tracking-tight [text-wrap:balance]">
                     {siteContent.introHeading}
                   </h2>
                 </EditorialReveal>
                 <EditorialReveal delay={0.1}>
-                  <p className="text-[15px] leading-relaxed text-white/85">
+                  <p className="text-[14px] sm:text-[15px] leading-relaxed text-white/85">
                     {siteContent.introSummary}
                   </p>
                 </EditorialReveal>
@@ -433,19 +433,19 @@ export function HomePage({
       </section>
 
       {/* BAND 4: Comprehensive Interior & Shading Products with Glass Tabs */}
-      <section className="glass-ambient-light py-16 lg:py-20 overflow-hidden">
+      <section className="glass-ambient-light py-12 sm:py-16 lg:py-20 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 pb-8 mb-10 border-b border-[#00214A]/12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 sm:gap-5 pb-6 sm:pb-8 mb-7 sm:mb-10 border-b border-[#00214A]/12">
             <EditorialReveal>
-              <h2 className="font-display text-2xl sm:text-4xl font-bold text-[#00214A] tracking-tight">
+              <h2 className="font-display text-[24px] sm:text-4xl font-bold text-[#00214A] tracking-tight [text-wrap:balance]">
                 {siteContent.productsSectionHeading || 'Comprehensive Interior & Shading Products'}
               </h2>
             </EditorialReveal>
 
-            {/* Glass Category Navigation Tabs */}
-            <EditorialReveal delay={0.1}>
+            {/* Glass Category Navigation Tabs (Single-row horizontally scrollable on narrow phones) */}
+            <EditorialReveal delay={0.1} className="w-full md:w-auto overflow-x-auto casmura-hide-scrollbar">
               <div
-                className="glass-tabs inline-flex flex-wrap items-center gap-1 p-1 rounded-lg self-start"
+                className="glass-tabs inline-flex flex-nowrap items-center gap-1 p-1 rounded-lg min-w-max"
                 role="tablist"
                 aria-label="Filter featured product categories"
               >
@@ -457,7 +457,7 @@ export function HomePage({
                       role="tab"
                       aria-selected={productTab === tab}
                       onClick={() => setProductTab(tab)}
-                      className={`px-3 py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                      className={`px-3 py-2 sm:py-1.5 rounded-md text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                         productTab === tab
                           ? 'bg-[#00214A] text-white shadow-sm'
                           : 'text-slate-600 hover:text-[#00214A]'
@@ -855,20 +855,21 @@ export function HomePage({
 
               <StaggerGroup className="space-y-5" staggerDelay={0.08}>
                 <StaggerItem>
-                  <div className="flex items-start gap-4">
+                  <div className="flex items-start gap-3.5 sm:gap-4">
                     <div className="w-10 h-10 rounded-full bg-[#00214A] text-[#C5A15B] flex items-center justify-center shrink-0">
                       <MapPin className="w-4 h-4" />
                     </div>
-                    <div className="min-w-0">
+                    <div className="flex-1 min-w-0">
                       <h3 className="text-xs font-bold uppercase tracking-wider text-[#00214A]">
                         Casmura Contract
                       </h3>
-                      <div className="mt-1">
+                      <div className="mt-1.5">
                         <LocationsDisplay
                           locations={siteContent.contactAddress}
                           align="left"
                           size="sm"
                           tone="slate"
+                          columns="standard"
                         />
                       </div>
                     </div>
