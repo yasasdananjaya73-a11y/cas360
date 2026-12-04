@@ -114,9 +114,9 @@ export function HomePage({
 
   const heroMediaType = siteContent.heroMediaType === 'photo' ? 'photo' : 'video';
   const heroVideoSrc = isMobileViewport
-    ? siteContent.heroVideoMobile || siteContent.heroVideoDesktop || '/assets/video/casmura-hero-mobile.mp4'
-    : siteContent.heroVideoDesktop || '/assets/video/casmura-hero-desktop.mp4';
-  const heroPosterSrc = siteContent.heroPosterImage || '/assets/video/casmura-hero-poster.jpg';
+    ? siteContent.heroVideoMobile || siteContent.heroVideoDesktop || ''
+    : siteContent.heroVideoDesktop || '';
+  const heroPosterSrc = siteContent.heroPosterImage || '';
   const heroPhotoSrc = isMobileViewport
     ? siteContent.heroImageMobile || siteContent.heroImageDesktop || heroPosterSrc
     : siteContent.heroImageDesktop || heroPosterSrc;
@@ -209,13 +209,17 @@ export function HomePage({
           className="absolute inset-0 will-change-transform"
         >
           {heroMediaType === 'photo' ? (
-            <SafeImage
-              key={heroPhotoSrc}
-              src={heroPhotoSrc}
-              alt="Luxury oceanfront hospitality suite with floor-to-ceiling curtains and tailored drapery"
-              className="w-full h-full object-cover object-center"
-            />
-          ) : (
+            heroPhotoSrc ? (
+              <SafeImage
+                key={heroPhotoSrc}
+                src={heroPhotoSrc}
+                alt="Luxury oceanfront hospitality suite with floor-to-ceiling curtains and tailored drapery"
+                priority
+                draggable={false}
+                className="w-full h-full object-cover object-center"
+              />
+            ) : null
+          ) : heroVideoSrc ? (
             <SeamlessHeroVideo
               key={heroVideoSrc}
               src={heroVideoSrc}
@@ -224,22 +228,17 @@ export function HomePage({
               reducedMotion={prefersReducedMotion}
               inView={heroInView}
             />
-          )}
+          ) : heroPosterSrc ? (
+            <SafeImage
+              key={heroPosterSrc}
+              src={heroPosterSrc}
+              alt="Luxury oceanfront hospitality suite with floor-to-ceiling curtains, tailored sheer drapery, and serene twilight view"
+              priority
+              draggable={false}
+              className="w-full h-full object-cover object-center"
+            />
+          ) : null}
         </motion.div>
-
-        {/* Refined Official Navy (#00214A) Cinematic Overlay & Vignette */}
-        <div
-          className="absolute inset-0 bg-[#00214A]/32 pointer-events-none"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(0,33,74,0.18)_0%,rgba(0,33,74,0.58)_100%)] pointer-events-none"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-b from-[#00214A]/64 via-[#00214A]/24 to-[#00214A]/82 pointer-events-none"
-          aria-hidden="true"
-        />
 
         <motion.div
           style={prefersReducedMotion ? undefined : { y: heroContentY, opacity: heroContentOpacity }}
@@ -247,14 +246,14 @@ export function HomePage({
         >
           <div className="max-w-3xl space-y-3.5 sm:space-y-5">
             <EditorialReveal immediate delay={0.04} duration={0.62} distance={14}>
-              <h1 className="font-hero-manrope text-white text-[32px] sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.02em] leading-[1.12] [text-wrap:balance] whitespace-pre-line drop-shadow-[0_4px_26px_rgba(0,12,30,0.62)]">
+              <h1 className="font-hero-manrope text-white text-[32px] sm:text-5xl lg:text-[62px] font-extrabold tracking-[-0.02em] leading-[1.12] [text-wrap:balance] whitespace-pre-line [text-shadow:0_2px_24px_rgba(0,0,0,0.72),0_1px_6px_rgba(0,0,0,0.58)]">
                 {siteContent.heroHeadline}
               </h1>
             </EditorialReveal>
 
             {siteContent.heroSubheadline && (
               <EditorialReveal immediate delay={0.14} duration={0.58} distance={10}>
-                <p className="max-w-md sm:max-w-lg mx-auto text-[13px] sm:text-sm md:text-[15px] text-white/88 font-medium tracking-[0.02em] sm:tracking-[0.03em] leading-relaxed drop-shadow-[0_2px_12px_rgba(0,12,30,0.55)]">
+                <p className="max-w-md sm:max-w-lg mx-auto text-[13px] sm:text-sm md:text-[15px] text-white/95 font-medium tracking-[0.02em] sm:tracking-[0.03em] leading-relaxed [text-wrap:balance] [text-shadow:0_2px_14px_rgba(0,0,0,0.75),0_1px_4px_rgba(0,0,0,0.55)]">
                   {siteContent.heroSubheadline}
                 </p>
               </EditorialReveal>
@@ -286,7 +285,7 @@ export function HomePage({
                   </h2>
                 </EditorialReveal>
                 <EditorialReveal delay={0.1}>
-                  <p className="text-[14px] sm:text-[15px] leading-relaxed text-white/85">
+                  <p className="text-[14px] sm:text-[15px] leading-relaxed text-white/85 casmura-prose-justify">
                     {siteContent.introSummary}
                   </p>
                 </EditorialReveal>
@@ -471,50 +470,21 @@ export function HomePage({
             </EditorialReveal>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-            {productCards.map((product, idx) => (
-              <motion.article
-                key={product.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={VIEWPORT_CONFIG}
-                transition={{
-                  duration: 0.52,
-                  delay: prefersReducedMotion ? 0 : idx * 0.08,
-                  ease: ARCHITECTURAL_EASE,
-                }}
-                className="glass-panel-light glass-card-hover rounded-xl overflow-hidden flex flex-col justify-between group"
-              >
-                <a
-                  href={buildRoutePath('products', getEffectiveSlug(product))}
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                    e.preventDefault();
-                    onSelectProduct(product);
+          {productCards.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+              {productCards.map((product, idx) => (
+                <motion.article
+                  key={product.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={VIEWPORT_CONFIG}
+                  transition={{
+                    duration: 0.52,
+                    delay: prefersReducedMotion ? 0 : idx * 0.08,
+                    ease: ARCHITECTURAL_EASE,
                   }}
-                  className="block flex-1 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C5A15B]"
+                  className="glass-panel-light glass-card-hover rounded-xl overflow-hidden flex flex-col justify-between group"
                 >
-                  <CinematicImageReveal
-                    delay={idx * 0.06}
-                    className="aspect-[4/3] overflow-hidden bg-slate-200 relative"
-                  >
-                    <SafeImage
-                      src={product.image}
-                      alt={product.title}
-                      className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
-                    />
-                  </CinematicImageReveal>
-                  <div className="p-6 space-y-2.5">
-                    <h3 className="font-display text-xl font-bold text-[#00214A] group-hover:text-[#002c61] transition-colors">
-                      {product.title}
-                    </h3>
-                    <p className="text-sm leading-relaxed text-slate-600">
-                      {product.shortDescription}
-                    </p>
-                  </div>
-                </a>
-
-                <div className="px-6 py-4 border-t border-[#00214A]/10 flex items-center justify-between text-xs font-semibold">
                   <a
                     href={buildRoutePath('products', getEffectiveSlug(product))}
                     onClick={(e) => {
@@ -522,22 +492,62 @@ export function HomePage({
                       e.preventDefault();
                       onSelectProduct(product);
                     }}
-                    className="text-slate-600 hover:text-[#8C6B2D] transition-colors cursor-pointer"
+                    className="block flex-1 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C5A15B]"
                   >
-                    View Specifications
+                    <CinematicImageReveal
+                      delay={idx * 0.06}
+                      className="aspect-[4/3] overflow-hidden bg-slate-200 relative"
+                    >
+                      <SafeImage
+                        src={product.image}
+                        alt={product.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+                      />
+                    </CinematicImageReveal>
+                    <div className="p-6 space-y-2.5">
+                      <h3 className="font-display text-xl font-bold text-[#00214A] group-hover:text-[#002c61] transition-colors">
+                        {product.title}
+                      </h3>
+                      <p className="text-sm leading-relaxed text-slate-600 casmura-prose-justify">
+                        {product.shortDescription}
+                      </p>
+                    </div>
                   </a>
-                  <button
-                    type="button"
-                    onClick={() => onOpenConsultation(product.title)}
-                    className="inline-flex items-center gap-1.5 text-[#00214A] hover:text-[#8C6B2D] font-bold transition-colors cursor-pointer"
-                  >
-                    <span>Inquire</span>
-                    <Play className="w-2.5 h-2.5 fill-[#C5A15B] text-[#C5A15B]" />
-                  </button>
-                </div>
-              </motion.article>
-            ))}
-          </div>
+
+                  <div className="px-6 py-4 border-t border-[#00214A]/10 flex items-center justify-between text-xs font-semibold">
+                    <a
+                      href={buildRoutePath('products', getEffectiveSlug(product))}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                        e.preventDefault();
+                        onSelectProduct(product);
+                      }}
+                      className="text-slate-600 hover:text-[#8C6B2D] transition-colors cursor-pointer"
+                    >
+                      View Specifications
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => onOpenConsultation(product.title)}
+                      className="inline-flex items-center gap-1.5 text-[#00214A] hover:text-[#8C6B2D] font-bold transition-colors cursor-pointer"
+                    >
+                      <span>Inquire</span>
+                      <Play className="w-2.5 h-2.5 fill-[#C5A15B] text-[#C5A15B]" />
+                    </button>
+                  </div>
+                </motion.article>
+              ))}
+            </div>
+          ) : (
+            <div className="glass-panel-light rounded-xl p-10 text-center space-y-2">
+              <p className="font-display text-lg font-bold text-[#00214A]">
+                Contract Shading &amp; Drapery Systems
+              </p>
+              <p className="text-sm text-slate-600 max-w-xl mx-auto">
+                Product specifications and imagery will populate here once connected to the Casmura content API.
+              </p>
+            </div>
+          )}
 
           <EditorialReveal delay={0.14} className="mt-10 text-center">
             <button
@@ -569,70 +579,81 @@ export function HomePage({
               </EditorialReveal>
             </div>
             <EditorialReveal delay={0.14}>
-              <p className="text-sm text-white/85 max-w-md lg:text-right leading-relaxed">
+              <p className="text-sm text-white/85 max-w-md leading-relaxed casmura-prose-justify">
                 {siteContent.portfolioSummary ||
                   'Showcasing iconic hospitality drapery and outdoor shading installations across Indian Ocean destination sanctuaries.'}
               </p>
             </EditorialReveal>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
-            {displayProjects.map((project, idx) => (
-              <motion.article
-                key={project.id}
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={VIEWPORT_CONFIG}
-                transition={{
-                  duration: 0.55,
-                  delay: prefersReducedMotion ? 0 : idx * 0.09,
-                  ease: ARCHITECTURAL_EASE,
-                }}
-                className="glass-panel-dark glass-card-hover rounded-xl overflow-hidden flex flex-col justify-between group cursor-pointer"
-              >
-                <a
-                  href={buildRoutePath('case-studies', getEffectiveSlug(project))}
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-                    e.preventDefault();
-                    onSelectProject(project);
+          {displayProjects.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-7">
+              {displayProjects.map((project, idx) => (
+                <motion.article
+                  key={project.id}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={VIEWPORT_CONFIG}
+                  transition={{
+                    duration: 0.55,
+                    delay: prefersReducedMotion ? 0 : idx * 0.09,
+                    ease: ARCHITECTURAL_EASE,
                   }}
-                  className="flex-1 flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C5A15B]"
+                  className="glass-panel-dark glass-card-hover rounded-xl overflow-hidden flex flex-col justify-between group cursor-pointer"
                 >
-                  <div>
-                    <CinematicImageReveal
-                      delay={idx * 0.06}
-                      className="aspect-[4/3] overflow-hidden bg-black/40"
-                    >
-                      <SafeImage
-                        src={project.image}
-                        alt={project.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
-                      />
-                    </CinematicImageReveal>
-                    <div className="p-6 space-y-2.5">
-                      <h3 className="font-display text-xl font-bold text-white group-hover:text-[#C5A15B] transition-colors">
-                        {project.title}
-                      </h3>
-                      <p className="text-sm leading-relaxed text-white/85">
-                        {project.shortDescription}
-                      </p>
+                  <a
+                    href={buildRoutePath('case-studies', getEffectiveSlug(project))}
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                      e.preventDefault();
+                      onSelectProject(project);
+                    }}
+                    className="flex-1 flex flex-col justify-between focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#C5A15B]"
+                  >
+                    <div>
+                      <CinematicImageReveal
+                        delay={idx * 0.06}
+                        className="aspect-[4/3] overflow-hidden bg-black/40"
+                      >
+                        <SafeImage
+                          src={project.image}
+                          alt={project.title}
+                          className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
+                        />
+                      </CinematicImageReveal>
+                      <div className="p-6 space-y-2.5">
+                        <h3 className="font-display text-xl font-bold text-white group-hover:text-[#C5A15B] transition-colors">
+                          {project.title}
+                        </h3>
+                        <p className="text-sm leading-relaxed text-white/85 casmura-prose-justify">
+                          {project.shortDescription}
+                        </p>
+                      </div>
                     </div>
-                  </div>
 
-                  <div className="px-6 py-4 border-t border-white/15 flex items-center justify-between">
-                    <span className="text-xs text-white/75">
-                      {project.location}, {project.country}
-                    </span>
-                    <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white group-hover:text-[#C5A15B] transition-colors shrink-0">
-                      <span>Explore Case</span>
-                      <Play className="w-2.5 h-2.5 fill-[#C5A15B] text-[#C5A15B]" />
-                    </span>
-                  </div>
-                </a>
-              </motion.article>
-            ))}
-          </div>
+                    <div className="px-6 py-4 border-t border-white/15 flex items-center justify-between">
+                      <span className="text-xs text-white/75">
+                        {project.location}, {project.country}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold text-white group-hover:text-[#C5A15B] transition-colors shrink-0">
+                        <span>Explore Case</span>
+                        <Play className="w-2.5 h-2.5 fill-[#C5A15B] text-[#C5A15B]" />
+                      </span>
+                    </div>
+                  </a>
+                </motion.article>
+              ))}
+            </div>
+          ) : (
+            <div className="glass-panel-dark rounded-xl p-10 text-center space-y-2">
+              <p className="font-display text-lg font-bold text-white">
+                Hospitality Portfolio Showcase
+              </p>
+              <p className="text-sm text-white/80 max-w-xl mx-auto">
+                Resort and architectural case studies will populate here once connected to the Casmura content API.
+              </p>
+            </div>
+          )}
 
           <EditorialReveal delay={0.14} className="mt-10 text-center">
             <button
@@ -671,7 +692,7 @@ export function HomePage({
               {verifiedTestimonials.map((t) => (
                 <StaggerItem key={t.id}>
                   <blockquote className="glass-panel-light rounded-xl p-6 flex flex-col justify-between space-y-4 h-full">
-                    <p className="text-sm text-slate-700 leading-relaxed">
+                    <p className="text-sm text-slate-700 leading-relaxed casmura-prose-justify">
                       &ldquo;{t.quote}&rdquo;
                     </p>
                     <footer className="pt-3 border-t border-[#00214A]/10">
@@ -770,7 +791,7 @@ export function HomePage({
                     <Icon className="w-6 h-6" />
                   </div>
                   <h3 className="font-display text-lg font-bold">{item.title}</h3>
-                  <p className="text-sm text-white/85 max-w-xs leading-relaxed">
+                  <p className="text-sm text-white/85 max-w-xs leading-relaxed [text-wrap:balance]">
                     {item.desc}
                   </p>
                 </StaggerItem>
@@ -793,7 +814,7 @@ export function HomePage({
                   <h2 className="font-display text-xl font-bold text-[#00214A]">
                     Download Architectural Specification Schedules
                   </h2>
-                  <p className="text-sm text-slate-600">
+                  <p className="text-sm text-slate-600 casmura-prose-justify">
                     Access master catalogues, BMS/KNX wiring diagrams, and flame-retardancy
                     schedules for tender documentation.
                   </p>
@@ -846,7 +867,7 @@ export function HomePage({
                   </h2>
                 </EditorialReveal>
                 <EditorialReveal delay={0.14}>
-                  <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+                  <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed casmura-prose-justify">
                     Our solution experts are available for site visits, product sampling
                     presentations, and technical drawings anywhere across our served regions.
                   </p>
@@ -944,7 +965,7 @@ export function HomePage({
                 <h3 className="font-display text-2xl font-bold">
                   Send a Project Inquiry
                 </h3>
-                <p className="text-xs sm:text-sm text-white/85 mt-1">
+                <p className="text-xs sm:text-sm text-white/85 mt-1 casmura-prose-justify">
                   Fill out the form below for immediate technical response from our
                   estimation team.
                 </p>

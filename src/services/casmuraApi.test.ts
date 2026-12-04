@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   buildRoutePath,
   computeMarqueeDurationSeconds,
+  getApiBaseUrl,
   getEffectiveSlug,
   getPageDisplayLabel,
   getPageDocumentTitle,
@@ -12,18 +13,35 @@ import {
   slugifyText,
 } from './casmuraApi.ts';
 
-test('hydrateCatalogFromContentRows merges live backend content keys cleanly', () => {
+test('getApiBaseUrl trims trailing slashes and returns empty string when unset', () => {
+  assert.equal(getApiBaseUrl('https://api.casmura.example.com/prod///'), 'https://api.casmura.example.com/prod');
+  assert.equal(getApiBaseUrl('  '), '');
+  assert.equal(getApiBaseUrl(''), '');
+});
+
+test('hydrateCatalogFromContentRows merges live backend content keys cleanly and keeps catalog empty when unset', () => {
   const result = hydrateCatalogFromContentRows([
     { type: 'hero_title', value: 'Bespoke Coastal Shading' },
     { type: 'hero_video', value: 'https://cdn.example.com/hero.mp4' },
     { type: 'contact_email', value: 'desk@casmura.com' },
     { type: 'spec_sheet_pdf', value: 'https://cdn.example.com/catalogue.pdf' },
+    { type: 'products_hero_image', value: 'https://cdn.example.com/products-hero.jpg' },
+    { type: 'case_studies_hero_image', value: 'https://cdn.example.com/cases-hero.jpg' },
+    { type: 'automation_hero_image', value: 'https://cdn.example.com/auto-hero.jpg' },
+    { type: 'contact_hero_image', value: 'https://cdn.example.com/contact-hero.jpg' },
   ]);
 
   assert.equal(result.siteContent.heroHeadline, 'Bespoke Coastal Shading');
   assert.equal(result.siteContent.heroVideoDesktop, 'https://cdn.example.com/hero.mp4');
   assert.equal(result.siteContent.contactEmail, 'desk@casmura.com');
+  assert.equal(result.siteContent.productsHeroImage, 'https://cdn.example.com/products-hero.jpg');
+  assert.equal(result.siteContent.caseStudiesHeroImage, 'https://cdn.example.com/cases-hero.jpg');
+  assert.equal(result.siteContent.automationHeroImage, 'https://cdn.example.com/auto-hero.jpg');
+  assert.equal(result.siteContent.contactHeroImage, 'https://cdn.example.com/contact-hero.jpg');
   assert.equal(result.documents[0].pdfUrl, 'https://cdn.example.com/catalogue.pdf');
+  assert.deepEqual(result.products, []);
+  assert.deepEqual(result.projects, []);
+  assert.deepEqual(result.clients, []);
 });
 
 test('hydrateCatalogFromContentRows supports photo hero mode and ignores admin_auth_ rows', () => {

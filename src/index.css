@@ -246,6 +246,22 @@
   display: none;
 }
 
+.casmura-prose-justify {
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  hyphens: none;
+}
+
+@media (min-width: 640px) {
+  .casmura-prose-justify-sm {
+    text-align: justify;
+    text-align-last: left;
+    text-justify: inter-word;
+    hyphens: none;
+  }
+}
+
 @media (hover: hover) {
   .marquee-container:hover .marquee-track-left,
   .marquee-container:hover .marquee-track-right {

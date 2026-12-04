@@ -123,13 +123,15 @@ const ROOM_FRAGMENT_SHADER = `
     float shaftStrength = floorZone * inBeam * uOpenness * uDaylight * 0.32 * louverStripe;
     roomCol += uSunColor * shaftStrength * (0.45 + 0.55 * dot(dayCol, vec3(0.299, 0.587, 0.114)));
 
-    // Subtle soft ambient contact shadow along bottom curtain sill & ceiling soffit under parked pockets
-    float sillShadowDist = abs(vUv.y - 0.335);
-    float nearFloor = exp(-sillShadowDist * 50.0);
-    float leftCover = 1.0 - smoothstep(uLeftEdge - 0.015, uLeftEdge + 0.028, vUv.x);
-    float rightCover = smoothstep(uRightEdge - 0.028, uRightEdge + 0.015, vUv.x);
-    float coverMask = max(leftCover, rightCover) * step(0.175, vUv.x);
-    roomCol *= 1.0 - nearFloor * coverMask * (0.32 + 0.20 * uDaylight);
+    // Subtle soft ambient contact shadow along bottom curtain sill strictly behind foreground furniture
+    if (uIsForeground < 0.5) {
+      float sillShadowDist = abs(vUv.y - 0.335);
+      float nearFloor = exp(-sillShadowDist * 50.0);
+      float leftCover = 1.0 - smoothstep(uLeftEdge - 0.015, uLeftEdge + 0.028, vUv.x);
+      float rightCover = smoothstep(uRightEdge - 0.028, uRightEdge + 0.015, vUv.x);
+      float coverMask = max(leftCover, rightCover) * smoothstep(0.175, 0.215, vUv.x);
+      roomCol *= 1.0 - nearFloor * coverMask * (0.28 + 0.16 * uDaylight);
+    }
 
     // Subtle daylight tint applied across bright exterior glass & room highlights
     vec3 extCol = mix(nightCol * 0.85, dayCol * mix(vec3(0.76, 0.82, 0.90), uSunColor, 0.58), clamp(uDaylight * 1.08, 0.18, 1.05));

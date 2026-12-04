@@ -18,7 +18,12 @@ import type {
   TestimonialItem,
 } from '../types/casmura.ts';
 
-const PUBLIC_CONTENT_API = 'https://casmura-api.casmura-contract.workers.dev/api';
+export function getApiBaseUrl(overrideUrl?: string): string {
+  const viteEnv = (import.meta as { env?: Record<string, string | undefined> }).env;
+  const nodeEnv = typeof process !== 'undefined' ? process.env : undefined;
+  const raw = overrideUrl ?? viteEnv?.VITE_API_BASE_URL ?? nodeEnv?.VITE_API_BASE_URL ?? '';
+  return raw.trim().replace(/\/+$/, '');
+}
 
 const VALID_PAGES: PageRoute[] = [
   'home',
@@ -275,6 +280,22 @@ export function hydrateCatalogFromContentRows(
       parsedSettings.heroPosterImage ||
       map.get('hero_poster') ||
       defaults.siteContent.heroPosterImage,
+    productsHeroImage:
+      parsedSettings.productsHeroImage ||
+      map.get('products_hero_image') ||
+      defaults.siteContent.productsHeroImage,
+    caseStudiesHeroImage:
+      parsedSettings.caseStudiesHeroImage ||
+      map.get('case_studies_hero_image') ||
+      defaults.siteContent.caseStudiesHeroImage,
+    automationHeroImage:
+      parsedSettings.automationHeroImage ||
+      map.get('automation_hero_image') ||
+      defaults.siteContent.automationHeroImage,
+    contactHeroImage:
+      parsedSettings.contactHeroImage ||
+      map.get('contact_hero_image') ||
+      defaults.siteContent.contactHeroImage,
     introHeading:
       parsedSettings.introHeading ||
       map.get('about_title') ||
@@ -362,21 +383,28 @@ export function hydrateCatalogFromContentRows(
  * Public read-only fetch of live website content managed by Casmura Contract Studio.
  */
 export async function fetchLiveCatalog(): Promise<CasmuraCatalogState> {
+  const defaults: CasmuraCatalogState = {
+    products: INITIAL_PRODUCTS,
+    projects: INITIAL_PROJECTS,
+    clients: INITIAL_CLIENTS,
+    documents: INITIAL_DOCUMENTS,
+    testimonials: INITIAL_TESTIMONIALS,
+    siteContent: INITIAL_SITE_CONTENT,
+  };
+
+  const apiBase = getApiBaseUrl();
+  if (!apiBase) {
+    return defaults;
+  }
+
   try {
-    const res = await fetch(`${PUBLIC_CONTENT_API}/content`);
+    const res = await fetch(`${apiBase}/content`);
     if (!res.ok) throw new Error('Unable to load website content.');
     const rows = (await res.json()) as ContentRow[];
     if (!Array.isArray(rows)) throw new Error('Invalid content response.');
-    return hydrateCatalogFromContentRows(rows);
+    return hydrateCatalogFromContentRows(rows, defaults);
   } catch {
-    return {
-      products: INITIAL_PRODUCTS,
-      projects: INITIAL_PROJECTS,
-      clients: INITIAL_CLIENTS,
-      documents: INITIAL_DOCUMENTS,
-      testimonials: INITIAL_TESTIMONIALS,
-      siteContent: INITIAL_SITE_CONTENT,
-    };
+    return defaults;
   }
 }
 
@@ -512,7 +540,12 @@ export async function submitFrontendInquiry(
     createdAt,
   };
 
-  const res = await fetch(`${PUBLIC_CONTENT_API}/forms`, {
+  const apiBase = getApiBaseUrl();
+  if (!apiBase) {
+    throw new Error('Backend API URL is not configured for this environment.');
+  }
+
+  const res = await fetch(`${apiBase}/forms`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({

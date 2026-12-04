@@ -237,22 +237,28 @@ export function SeamlessHeroVideo({
     return 'z-0 opacity-0 pointer-events-none';
   };
 
+  const hasPoster = Boolean(posterSrc && posterSrc.trim());
+
   return (
     <div className="relative w-full h-full bg-[#00214A]">
       {/* Instant Poster Layer Behind Video for Zero First-Paint Flash & Reduced-Motion Fallback */}
-      <SafeImage
-        src={posterSrc}
-        alt={posterAlt}
-        className="w-full h-full object-cover object-center"
-      />
+      {hasPoster && (
+        <SafeImage
+          src={posterSrc}
+          alt={posterAlt}
+          priority
+          draggable={false}
+          className="w-full h-full object-cover object-center"
+        />
+      )}
 
-      {!reducedMotion && !videoFailed && (
+      {!reducedMotion && !videoFailed && src && (
         <>
           <video
             key={`hero-a-${src}`}
             ref={videoARef}
             src={src}
-            poster={posterSrc}
+            poster={hasPoster ? posterSrc : undefined}
             autoPlay
             loop={singleLoopFallback}
             muted
@@ -274,7 +280,7 @@ export function SeamlessHeroVideo({
               poster={posterSrc}
               muted
               playsInline
-              preload="auto"
+              preload="metadata"
               onCanPlay={() => markSlotReady(1)}
               onError={() => setSingleLoopFallback(true)}
               aria-hidden="true"

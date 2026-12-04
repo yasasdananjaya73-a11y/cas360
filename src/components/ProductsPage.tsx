@@ -35,7 +35,6 @@ import {
   StaggerItem,
   VIEWPORT_CONFIG,
 } from './ArchitecturalMotion.tsx';
-import heroProductsImg from '../assets/images/hero_products_craft_1795510658959.jpg';
 import { PageHero } from './PageHero.tsx';
 import { SafeImage } from './SafeImage.tsx';
 
@@ -262,6 +261,7 @@ export function ProductsPage({
                       <SafeImage
                         src={currentImage}
                         alt={selectedDetailProduct.title}
+                        priority
                         className="w-full h-full object-cover"
                       />
                     </motion.div>
@@ -353,7 +353,7 @@ export function ProductsPage({
                     <p className="text-xs font-bold uppercase tracking-[0.14em] text-[#8C6B2D]">
                       Overview
                     </p>
-                    <p className="text-base leading-relaxed text-slate-700">
+                    <p className="text-base leading-relaxed text-slate-700 casmura-prose-justify">
                       {selectedDetailProduct.fullDescription}
                     </p>
                   </div>
@@ -513,7 +513,7 @@ export function ProductsPage({
           siteContent?.productsHeroDesc ||
           'Engineered for 5-star guest suites, oceanfront villas, bioclimatic pergolas, and bespoke hospitality interiors across tropical and coastal climates.'
         }
-        imageSrc={siteContent?.productsHeroImage || heroProductsImg}
+        imageSrc={siteContent?.productsHeroImage || ''}
         imageAlt="Bespoke Belgian linen sheer and acoustic blackout drapery flanking coastal floor-to-ceiling windows"
         actions={
           <>
@@ -616,22 +616,28 @@ export function ProductsPage({
           {filteredProducts.length === 0 ? (
             <div className="glass-panel-light rounded-xl p-12 text-center space-y-3">
               <p className="font-display text-lg font-bold text-[#00214A]">
-                No systems match your current filter
+                {products.length === 0
+                  ? 'Product catalog awaits backend synchronization'
+                  : 'No systems match your current filter'}
               </p>
               <p className="text-sm text-slate-600">
-                Reset filters or contact our estimation desk for custom hospitality fabrication.
+                {products.length === 0
+                  ? 'Product specifications will populate here automatically once connected to the Casmura content API.'
+                  : 'Reset filters or contact our estimation desk for custom hospitality fabrication.'}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  onChangeTaxonomy('All');
-                  setMotorFilter('All');
-                  setSearchQuery('');
-                }}
-                className="px-4 py-2 rounded-md bg-[#00214A] text-white text-xs font-semibold cursor-pointer"
-              >
-                Reset Filters
-              </button>
+              {products.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onChangeTaxonomy('All');
+                    setMotorFilter('All');
+                    setSearchQuery('');
+                  }}
+                  className="px-4 py-2 rounded-md bg-[#00214A] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Reset Filters
+                </button>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
@@ -691,7 +697,7 @@ export function ProductsPage({
                           </a>
                         </h2>
 
-                        <p className="text-sm text-slate-600 leading-relaxed">
+                        <p className="text-sm text-slate-600 leading-relaxed casmura-prose-justify">
                           {product.shortDescription}
                         </p>
 
@@ -756,7 +762,7 @@ export function ProductsPage({
               </h2>
             </EditorialReveal>
             <EditorialReveal delay={0.14}>
-              <p className="text-sm text-white/85 leading-relaxed">
+              <p className="text-sm text-white/85 leading-relaxed casmura-prose-justify">
                 Select the operating drive architecture suited to your guestroom key
                 classification, ceiling pocket wiring, and housekeeping maintenance model.
               </p>
@@ -886,7 +892,7 @@ export function ProductsPage({
               </EditorialReveal>
             </div>
             <EditorialReveal delay={0.14}>
-              <p className="text-xs text-slate-600">
+              <p className="text-xs text-slate-600 casmura-prose-justify">
                 Instant specification schedules for tender documentation and ceiling recess planning.
               </p>
             </EditorialReveal>
@@ -903,7 +909,7 @@ export function ProductsPage({
                     <h3 className="font-display text-sm font-bold text-[#00214A]">
                       {doc.title}
                     </h3>
-                    <p className="text-xs text-slate-600 leading-relaxed">
+                    <p className="text-xs text-slate-600 leading-relaxed casmura-prose-justify">
                       {doc.summary}
                     </p>
                   </div>

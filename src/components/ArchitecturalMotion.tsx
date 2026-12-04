@@ -10,7 +10,7 @@ export const ARCHITECTURAL_EASE = [0.16, 1, 0.3, 1] as const;
 
 export const VIEWPORT_CONFIG = {
   once: true,
-  amount: 0.08,
+  amount: 0.04,
 } as const;
 
 interface EditorialRevealProps {
@@ -31,8 +31,8 @@ export function EditorialReveal({
   children,
   delay = 0,
   direction = 'up',
-  distance = 18,
-  duration = 0.58,
+  distance = 14,
+  duration = 0.42,
   className = '',
   immediate = false,
 }: EditorialRevealProps) {

@@ -11,7 +11,7 @@ interface PageHeroProps {
   kicker: string;
   title: string;
   description: string;
-  imageSrc: string;
+  imageSrc?: string;
   imageAlt: string;
   imagePositionClassName?: string;
   actions?: ReactNode;
@@ -21,30 +21,35 @@ export function PageHero({
   kicker,
   title,
   description,
-  imageSrc,
+  imageSrc = '',
   imageAlt,
   imagePositionClassName = 'object-[70%_center] sm:object-[62%_center] lg:object-center',
   actions,
 }: PageHeroProps) {
   const prefersReduced = Boolean(useReducedMotion());
+  const cleanImageSrc = imageSrc.trim();
 
   return (
     <section className="relative bg-[#00214A] text-white min-h-[290px] sm:min-h-[420px] lg:min-h-[480px] flex items-center py-10 sm:py-16 lg:py-20 overflow-hidden border-b border-[#C5A15B]/25">
-      {/* Full-Width Architectural Background Photograph with Subtle Reveal & Parallax */}
-      <ParallaxMedia offsetY={16} className="absolute inset-0 pointer-events-none">
-        <motion.div
-          initial={prefersReduced ? false : { opacity: 0.78, scale: 1.025 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.55, ease: ARCHITECTURAL_EASE }}
-          className="w-full h-full will-change-transform"
-        >
-          <SafeImage
-            src={imageSrc}
-            alt={imageAlt}
-            className={`w-full h-full object-cover ${imagePositionClassName}`}
-          />
-        </motion.div>
-      </ParallaxMedia>
+      {/* Full-Width Architectural Background Photograph (loaded from backend content API) */}
+      {cleanImageSrc && (
+        <ParallaxMedia offsetY={16} className="absolute inset-0 pointer-events-none">
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0.78, scale: 1.025 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.55, ease: ARCHITECTURAL_EASE }}
+            className="w-full h-full will-change-transform"
+          >
+            <SafeImage
+              src={cleanImageSrc}
+              alt={imageAlt}
+              priority
+              draggable={false}
+              className={`w-full h-full object-cover ${imagePositionClassName}`}
+            />
+          </motion.div>
+        </ParallaxMedia>
+      )}
 
       {/* Balanced Official Navy Directional Gradient Overlay Preserving Image Prominence */}
       <div
@@ -77,7 +82,7 @@ export function PageHero({
           </EditorialReveal>
 
           <EditorialReveal immediate delay={0.08} duration={0.38} distance={8}>
-            <p className="text-[13.5px] sm:text-base text-white/90 leading-relaxed max-w-xl drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]">
+            <p className="text-[13.5px] sm:text-base text-white/90 leading-relaxed max-w-xl casmura-prose-justify drop-shadow-[0_2px_10px_rgba(0,0,0,0.4)]">
               {description}
             </p>
           </EditorialReveal>

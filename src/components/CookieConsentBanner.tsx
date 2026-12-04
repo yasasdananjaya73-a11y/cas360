@@ -133,7 +133,7 @@ export function CookieConsentBanner({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: 18, scale: 0.98 }}
           transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          className="fixed bottom-20 left-3.5 right-3.5 sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-[540px] z-[45] rounded-2xl bg-[#00214A]/95 backdrop-blur-xl text-white border border-[#C5A15B]/45 shadow-[0_24px_56px_-14px_rgba(0,33,74,0.72)] overflow-hidden"
+          className="fixed bottom-24 left-3.5 right-3.5 sm:bottom-6 sm:left-6 sm:right-auto sm:max-w-[540px] z-[45] rounded-2xl bg-[#00214A]/95 backdrop-blur-xl text-white border border-[#C5A15B]/45 shadow-[0_24px_56px_-14px_rgba(0,33,74,0.72)] overflow-hidden"
         >
           {/* Subtle Champagne Gold Hairline Accent */}
           <div
@@ -144,7 +144,7 @@ export function CookieConsentBanner({
           <div className="p-5 sm:p-6 space-y-4">
             {!settingsOpen ? (
               <>
-                <p className="text-[13px] sm:text-sm leading-relaxed text-slate-100/95">
+                <p className="text-[13px] sm:text-sm leading-relaxed text-slate-100/95 casmura-prose-justify">
                   We use cookies to offer you a better browsing experience, personalise content and
                   ads, to provide social media features and to analyse our traffic. Read about how
                   we use cookies and how you can control them by clicking Cookie Settings. You

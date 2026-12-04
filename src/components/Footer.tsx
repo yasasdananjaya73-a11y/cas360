@@ -31,7 +31,7 @@ export function Footer({ siteContent, onNavigate, onOpenCookieSettings }: Footer
 
   return (
     <footer className="bg-[#00214A] text-white border-t border-[#C5A15B]/35">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-16 sm:pb-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-24">
         <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-8 pb-8 border-b border-white/10">
           <a
             href="/"
@@ -104,15 +104,19 @@ export function Footer({ siteContent, onNavigate, onOpenCookieSettings }: Footer
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-white/75">
-          <p className="text-center sm:text-left">
+        <div className="pt-6 flex flex-col lg:flex-row items-center justify-between gap-2.5 lg:gap-4 text-xs text-white/75">
+          <p className="text-center lg:text-left">
             © 2026 Casmura Contract · Subsidiary of {siteContent.trustSubsidiary}. All rights reserved.
+          </p>
+          <p className="text-center text-white/75">
+            Website Design &amp; Development by{' '}
+            <span className="text-white/95 font-medium">360 Management (Pvt) Ltd</span>
           </p>
           {onOpenCookieSettings && (
             <button
               type="button"
               onClick={onOpenCookieSettings}
-              className="text-white/80 hover:text-[#C5A15B] underline underline-offset-4 decoration-white/35 hover:decoration-[#C5A15B] transition-colors cursor-pointer whitespace-nowrap"
+              className="text-white/80 hover:text-[#C5A15B] underline underline-offset-4 decoration-white/35 hover:decoration-[#C5A15B] transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               Cookie Settings
             </button>

@@ -5,9 +5,17 @@ interface SafeImageProps {
   src: string;
   alt: string;
   className?: string;
+  priority?: boolean;
+  draggable?: boolean;
 }
 
-export function SafeImage({ src, alt, className = '' }: SafeImageProps) {
+export function SafeImage({
+  src,
+  alt,
+  className = '',
+  priority = false,
+  draggable,
+}: SafeImageProps) {
   const [failed, setFailed] = useState(false);
 
   if (failed || !src) {
@@ -27,6 +35,10 @@ export function SafeImage({ src, alt, className = '' }: SafeImageProps) {
     <img
       src={src}
       alt={alt}
+      loading={priority ? 'eager' : 'lazy'}
+      decoding={priority ? 'sync' : 'async'}
+      fetchPriority={priority ? 'high' : 'auto'}
+      draggable={draggable}
       referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
       className={className}

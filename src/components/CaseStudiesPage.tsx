@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import heroCaseStudiesImg from '../assets/images/hero_casestudies_sanctuary_1795510658906.jpg';
 import { buildRoutePath, getEffectiveSlug } from '../services/casmuraApi.ts';
 import type {
   ProjectCaseStudy,
@@ -59,6 +58,7 @@ interface GalleryCaseCardProps {
   onOpenCaseStudyPage: (project: ProjectCaseStudy) => void;
   disableReveal?: boolean;
   compactMobile?: boolean;
+  shouldSuppressClick?: () => boolean;
 }
 
 /**
@@ -72,11 +72,17 @@ function GalleryCaseCard({
   onOpenCaseStudyPage,
   disableReveal = false,
   compactMobile = false,
+  shouldSuppressClick,
 }: GalleryCaseCardProps) {
   const slug = getEffectiveSlug(project);
   const href = buildRoutePath('case-studies', slug);
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (shouldSuppressClick?.()) {
+      e.preventDefault();
+      e.stopPropagation();
+      return;
+    }
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     onOpenCaseStudyPage(project);
@@ -85,6 +91,7 @@ function GalleryCaseCard({
   const cardBody = (
     <a
       href={href}
+      draggable={false}
       onClick={handleClick}
       className="w-full h-full rounded-xl sm:rounded-2xl overflow-hidden bg-[#00214A] text-white border border-[#C5A15B]/25 hover:border-[#C5A15B] shadow-md hover:shadow-[0_22px_44px_-16px_rgba(0,33,74,0.45)] transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between group focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#C5A15B]"
       aria-label={`Open ${project.title} case study`}
@@ -94,6 +101,7 @@ function GalleryCaseCard({
           <SafeImage
             src={project.image}
             alt={`${project.title} — ${project.location}, ${project.country}`}
+            draggable={false}
             className="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-500 ease-out"
           />
         </div>
@@ -129,8 +137,8 @@ function GalleryCaseCard({
             <p
               className={`text-slate-200/90 leading-relaxed ${
                 compactMobile
-                  ? 'text-[11px] sm:text-sm line-clamp-2 sm:line-clamp-3'
-                  : 'text-[13px] sm:text-sm line-clamp-3'
+                  ? 'text-[11px] sm:text-sm line-clamp-2 sm:line-clamp-3 casmura-prose-justify-sm'
+                  : 'text-[13px] sm:text-sm line-clamp-3 casmura-prose-justify'
               }`}
             >
               {project.shortDescription}
@@ -239,6 +247,7 @@ function EditorialSpotlight({
           <SafeImage
             src={currentImage}
             alt={`${project.title} — ${project.location}, ${project.country}`}
+            priority
             className="w-full h-full object-cover"
           />
         </div>
@@ -283,7 +292,7 @@ function EditorialSpotlight({
             {project.title}
           </h1>
 
-          <div className="space-y-2.5 sm:space-y-3 text-[13.5px] sm:text-sm text-slate-600 leading-relaxed">
+          <div className="space-y-2.5 sm:space-y-3 text-[13.5px] sm:text-sm text-slate-600 leading-relaxed casmura-prose-justify">
             {paragraphs.map((para, pIdx) => (
               <p key={pIdx}>{para}</p>
             ))}
@@ -292,7 +301,7 @@ function EditorialSpotlight({
 
         <div className="pt-4 border-t border-[#00214A]/10 space-y-4">
           {project.systemsInstalled?.length > 0 && (
-            <p className="text-xs font-medium text-slate-500 leading-relaxed">
+            <p className="text-xs font-medium text-slate-500 leading-relaxed casmura-prose-justify">
               {project.systemsInstalled.join(' · ')}
             </p>
           )}
@@ -333,6 +342,14 @@ function MoreCaseStudiesSlider({
   const trackRef = useRef<HTMLDivElement | null>(null);
   const [canScrollPrev, setCanScrollPrev] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
+  const [isMouseDragging, setIsMouseDragging] = useState(false);
+  const dragStateRef = useRef({
+    active: false,
+    startX: 0,
+    startScrollLeft: 0,
+    didDrag: false,
+    lastDragEndedAt: 0,
+  });
 
   const updateScrollButtons = useCallback(() => {
     const el = trackRef.current;
@@ -373,6 +390,49 @@ function MoreCaseStudiesSlider({
       behavior: prefersReduced ? 'auto' : 'smooth',
     });
   };
+
+  const handleTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0) return;
+    const el = trackRef.current;
+    if (!el) return;
+    dragStateRef.current = {
+      active: true,
+      startX: e.clientX,
+      startScrollLeft: el.scrollLeft,
+      didDrag: false,
+      lastDragEndedAt: 0,
+    };
+  };
+
+  const handleTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    if (!state.active || e.pointerType !== 'mouse') return;
+    const el = trackRef.current;
+    if (!el) return;
+    const dx = e.clientX - state.startX;
+    if (!state.didDrag && Math.abs(dx) > 6) {
+      state.didDrag = true;
+      setIsMouseDragging(true);
+    }
+    if (state.didDrag) {
+      el.scrollLeft = state.startScrollLeft - dx;
+    }
+  };
+
+  const handleTrackPointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
+    const state = dragStateRef.current;
+    if (!state.active || e.pointerType !== 'mouse') return;
+    if (state.didDrag) {
+      state.lastDragEndedAt = performance.now();
+    }
+    state.active = false;
+    state.didDrag = false;
+    setIsMouseDragging(false);
+  };
+
+  const shouldSuppressCardClick = useCallback(() => {
+    return performance.now() - dragStateRef.current.lastDragEndedAt < 120;
+  }, []);
 
   const hasOverflow = canScrollPrev || canScrollNext;
 
@@ -443,7 +503,15 @@ function MoreCaseStudiesSlider({
           <div
             ref={trackRef}
             aria-label="More Case Studies horizontal gallery"
-            className="flex gap-3 sm:gap-6 overflow-x-auto snap-x snap-mandatory pb-2 sm:pb-3 casmura-hide-scrollbar touch-pan-x"
+            onPointerDown={handleTrackPointerDown}
+            onPointerMove={handleTrackPointerMove}
+            onPointerUp={handleTrackPointerEnd}
+            onPointerCancel={handleTrackPointerEnd}
+            onPointerLeave={handleTrackPointerEnd}
+            style={{ touchAction: 'pan-x pan-y', WebkitOverflowScrolling: 'touch' }}
+            className={`flex gap-3 sm:gap-6 overflow-x-auto snap-x snap-proximity pb-2 sm:pb-3 casmura-hide-scrollbar select-none ${
+              isMouseDragging ? 'cursor-grabbing' : 'cursor-grab'
+            }`}
           >
             {projects.map((project, idx) => (
               <div
@@ -455,6 +523,7 @@ function MoreCaseStudiesSlider({
                   index={idx}
                   prefersReduced={prefersReduced}
                   onOpenCaseStudyPage={onOpenCaseStudyPage}
+                  shouldSuppressClick={shouldSuppressCardClick}
                   disableReveal
                   compactMobile
                 />
@@ -612,7 +681,7 @@ export function CaseStudiesPage({
         kicker={siteContent.caseStudiesHeroKicker}
         title={siteContent.caseStudiesHeroTitle}
         description={siteContent.caseStudiesHeroDesc}
-        imageSrc={siteContent.caseStudiesHeroImage || heroCaseStudiesImg}
+        imageSrc={siteContent.caseStudiesHeroImage || ''}
         imageAlt="Completed luxury oceanfront hospitality pavilion with floor-to-ceiling architectural drapery"
         actions={
           <>
@@ -702,18 +771,26 @@ export function CaseStudiesPage({
           {filteredProjects.length === 0 ? (
             <div className="glass-panel-light rounded-xl p-12 text-center space-y-3">
               <p className="font-display text-lg font-bold text-[#00214A]">
-                No case studies match this combination
+                {projects.length === 0
+                  ? 'Portfolio case studies await backend synchronization'
+                  : 'No case studies match this combination'}
               </p>
-              <button
-                type="button"
-                onClick={() => {
-                  setSystemFilter('All');
-                  setCountryFilter('All');
-                }}
-                className="px-4 py-2 rounded-md bg-[#00214A] text-white text-xs font-semibold cursor-pointer"
-              >
-                Show All Case Studies
-              </button>
+              {projects.length > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSystemFilter('All');
+                    setCountryFilter('All');
+                  }}
+                  className="px-4 py-2 rounded-md bg-[#00214A] text-white text-xs font-semibold cursor-pointer"
+                >
+                  Show All Case Studies
+                </button>
+              ) : (
+                <p className="text-sm text-slate-600">
+                  Resort and hospitality case studies will appear here automatically once connected to the Casmura content API.
+                </p>
+              )}
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">

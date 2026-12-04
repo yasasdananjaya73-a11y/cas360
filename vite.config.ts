@@ -2,7 +2,10 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
+import {fileURLToPath} from 'url';
 import {defineConfig, type Plugin} from 'vite';
+
+const rootDir = path.dirname(fileURLToPath(import.meta.url));
 import {
   INITIAL_CLIENTS,
   INITIAL_DOCUMENTS,
@@ -25,8 +28,8 @@ import {
   injectSeoIntoHtmlTemplate,
 } from './src/services/staticHtmlSeo.ts';
 
-const SITE_ORIGIN = 'https://casmura.netlify.app';
-const LIVE_CONTENT_URL = 'https://casmura-api.casmura-contract.workers.dev/api/content';
+const SITE_ORIGIN = (process.env.VITE_SITE_URL || '').replace(/\/+$/, '');
+const API_BASE_URL = (process.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 
 const MPA_ROUTE_TO_HTML: Record<string, string> = {
   '/products': '/products/index.html',
@@ -45,10 +48,14 @@ async function loadBuildTimeCatalog(): Promise<CasmuraCatalogState> {
     siteContent: INITIAL_SITE_CONTENT,
   };
 
+  if (!API_BASE_URL) {
+    return defaults;
+  }
+
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 2500);
-    const response = await fetch(LIVE_CONTENT_URL, {
+    const timeout = setTimeout(() => controller.abort(), 3500);
+    const response = await fetch(`${API_BASE_URL}/content`, {
       headers: {Accept: 'application/json'},
       signal: controller.signal,
     });
@@ -63,12 +70,12 @@ async function loadBuildTimeCatalog(): Promise<CasmuraCatalogState> {
 }
 
 /**
- * True Multi-Page SEO Plugin:
- * 1. Dev server: serves clean extensionless URLs (/products, /case-studies, /automation, /contact,
- *    /products/:slug, /case-studies/:slug) from their dedicated folder index.html files WITHOUT
- *    exposing `.html` or forcing redirects, and injects route-specific SEO tags on every request.
- * 2. Production build: splits all main pages, product-wise pages, and case-study-wise pages into
- *    separate static index.html files under dist/ and writes an up-to-date sitemap.xml.
+ * Multi-Page SEO Plugin:
+ * 1. Dev server: serves extensionless URLs (/products, /case-studies, /automation, /contact,
+ *    /products/:slug, /case-studies/:slug) from their dedicated index.html files and injects
+ *    route-specific SEO metadata on every request.
+ * 2. Production build: outputs static index.html files for main, product, and case-study routes
+ *    under dist/ alongside up-to-date sitemap.xml and robots.txt.
  */
 function casmuraMultiPageSeoPlugin(): Plugin {
   return {
@@ -138,7 +145,7 @@ function casmuraMultiPageSeoPlugin(): Plugin {
     },
     async closeBundle(error?: Error): Promise<void> {
       if (error) return;
-      const distDir = path.resolve(__dirname, 'dist');
+      const distDir = path.resolve(rootDir, 'dist');
       const rootHtmlPath = path.join(distDir, 'index.html');
       if (!fs.existsSync(rootHtmlPath)) return;
 
@@ -165,56 +172,38 @@ function casmuraMultiPageSeoPlugin(): Plugin {
 
       const sitemapXml = generateSitemapXml(SITE_ORIGIN, staticPages);
       fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
+
+      const sitemapUrl = SITE_ORIGIN ? `${SITE_ORIGIN}/sitemap.xml` : '/sitemap.xml';
+      const robotsTxt = `User-agent: *\nAllow: /\n\nSitemap: ${sitemapUrl}\n`;
+      fs.writeFileSync(path.join(distDir, 'robots.txt'), robotsTxt, 'utf-8');
     },
   };
 }
 
 export default defineConfig(() => {
   return {
-    plugins: [
-      react(),
-      tailwindcss(),
-      casmuraMultiPageSeoPlugin(),
-      // Copies src/assets into dist/ so root-relative URLs like
-      // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
-      {
-        name: 'copy-unbundled-src-assets',
-        apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
-          const distAssets = path.resolve(distDir, 'src/assets');
-          if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
-            fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
-          }
-        },
-      },
-    ],
+    plugins: [react(), tailwindcss(), casmuraMultiPageSeoPlugin()],
     build: {
       rollupOptions: {
         input: {
-          main: path.resolve(__dirname, 'index.html'),
-          products: path.resolve(__dirname, 'products/index.html'),
-          'case-studies': path.resolve(__dirname, 'case-studies/index.html'),
-          automation: path.resolve(__dirname, 'automation/index.html'),
-          contact: path.resolve(__dirname, 'contact/index.html'),
+          main: path.resolve(rootDir, 'index.html'),
+          products: path.resolve(rootDir, 'products/index.html'),
+          'case-studies': path.resolve(rootDir, 'case-studies/index.html'),
+          automation: path.resolve(rootDir, 'automation/index.html'),
+          contact: path.resolve(rootDir, 'contact/index.html'),
         },
       },
     },
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(rootDir, '.'),
       },
     },
     server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
+      host: '0.0.0.0',
+      port: 3000,
+      allowedHosts: true as const,
       hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
   };

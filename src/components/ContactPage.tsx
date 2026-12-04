@@ -20,7 +20,6 @@ import type {
   SiteContentConfig,
   TechnicalDocument,
 } from '../types/casmura.ts';
-import heroContactImg from '../assets/images/hero_contact_reception_1795510660092.jpg';
 import {
   ARCHITECTURAL_EASE,
   EditorialReveal,
@@ -153,19 +152,8 @@ export function ContactPage({
           siteContent?.contactHeroDesc ||
           'Submit your project BOQ requirements, schedule a sampling presentation, or connect directly with our Colombo contract desk via WhatsApp.'
         }
-        imageSrc={siteContent?.contactHeroImage || heroContactImg}
+        imageSrc={siteContent?.contactHeroImage || ''}
         imageAlt="Refined luxury hospitality architectural reception and consultation lounge with tall sheer-draped windows"
-        actions={
-          <a
-            href={`https://wa.me/${whatsappNumber}?text=Hello%20Casmura%20Contract%2C%20we%20would%20like%20to%20discuss%20a%20hospitality%20project%20quotation.`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-2.5 bg-white hover:bg-[#F3F1EC] text-[#00214A] text-xs font-extrabold uppercase tracking-wider px-5 py-3 rounded-md border border-[#C5A15B]/45 transition-all duration-200 hover:-translate-y-0.5 shadow-sm whitespace-nowrap"
-          >
-            <MessageCircle className="w-4 h-4 text-[#8C6B2D]" />
-            <span>WhatsApp</span>
-          </a>
-        }
       />
 
       <section className="py-14 overflow-hidden">
@@ -332,7 +320,7 @@ export function ContactPage({
                     {submittedRef}
                   </span>
                 </p>
-                <p className="text-xs text-white/85 max-w-md mx-auto leading-relaxed">
+                <p className="text-xs text-white/85 max-w-md mx-auto leading-relaxed [text-wrap:balance]">
                   Your inquiry has been logged in the Casmura estimation pipeline. You may
                   also send architectural drawings or CAD schedules directly via WhatsApp.
                 </p>

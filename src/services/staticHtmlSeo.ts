@@ -66,7 +66,7 @@ export function injectSeoIntoHtmlTemplate(
   noscriptHtml = ''
 ): string {
   const cleanOrigin = origin.replace(/\/+$/, '');
-  const canonicalUrl = `${cleanOrigin}${seo.canonicalPath}`;
+  const canonicalUrl = cleanOrigin ? `${cleanOrigin}${seo.canonicalPath}` : '';
   const safeJsonLd = JSON.stringify(seo.jsonLd).replace(/<\/script>/gi, '<\\/script>');
 
   const seoHeadBlock = [
@@ -74,10 +74,10 @@ export function injectSeoIntoHtmlTemplate(
     `<meta name="description" content="${escapeHtml(seo.description)}" />`,
     `<meta name="keywords" content="${escapeHtml(seo.keywords)}" />`,
     `<meta name="robots" content="index, follow, max-image-preview:large" />`,
-    `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />`,
+    canonicalUrl ? `<link rel="canonical" href="${escapeHtml(canonicalUrl)}" />` : '',
     `<meta property="og:type" content="${escapeHtml(seo.ogType)}" />`,
     `<meta property="og:site_name" content="Casmura Contract" />`,
-    `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />`,
+    canonicalUrl ? `<meta property="og:url" content="${escapeHtml(canonicalUrl)}" />` : '',
     `<meta property="og:title" content="${escapeHtml(seo.title)}" />`,
     `<meta property="og:description" content="${escapeHtml(seo.description)}" />`,
     `<meta property="og:image" content="${escapeHtml(seo.ogImage)}" />`,
@@ -87,7 +87,9 @@ export function injectSeoIntoHtmlTemplate(
     `<meta name="twitter:description" content="${escapeHtml(seo.description)}" />`,
     `<meta name="twitter:image" content="${escapeHtml(seo.ogImage)}" />`,
     `<script id="casmura-seo-jsonld" type="application/ld+json">${safeJsonLd}</script>`,
-  ].join('\n    ');
+  ]
+    .filter(Boolean)
+    .join('\n    ');
 
   let html = templateHtml;
 

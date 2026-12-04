@@ -47,11 +47,12 @@ function toAbsoluteUrl(origin: string, maybeRelative: string): string {
 }
 
 function buildOrganizationSchema(origin: string, siteContent: SiteContentConfig) {
+  const rootUrl = origin || '/';
   return {
     '@type': 'Organization',
     '@id': `${origin}/#organization`,
     name: BRAND_NAME,
-    url: origin,
+    url: rootUrl,
     logo: toAbsoluteUrl(origin, DEFAULT_OG_IMAGE),
     parentOrganization: {
       '@type': 'Organization',
@@ -438,7 +439,7 @@ export function buildPageSeoConfig({
             {
               '@type': 'WebSite',
               '@id': `${cleanOrigin}/#website`,
-              url: cleanOrigin,
+              url: cleanOrigin || '/',
               name: BRAND_NAME,
               publisher: { '@id': `${cleanOrigin}/#organization` },
             },

@@ -2,7 +2,6 @@ import { CheckCircle2, Cpu, Download, Play } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { useState } from 'react';
 import type { SiteContentConfig, TechnicalDocument } from '../types/casmura.ts';
-import heroAutomationImg from '../assets/images/hero_automation_smart_1795510660088.jpg';
 import {
   ARCHITECTURAL_EASE,
   EditorialReveal,
@@ -74,7 +73,7 @@ export function AutomationPage({
         kicker={siteContent.automationHeroKicker}
         title={siteContent.automationHeroTitle}
         description={siteContent.automationHeroDesc}
-        imageSrc={siteContent.automationHeroImage || heroAutomationImg}
+        imageSrc={siteContent.automationHeroImage || ''}
         imageAlt="Luxury smart hospitality suite with concealed motorized sheer and blackout drapery tracks and wall control keypad"
         actions={
           bmsDoc ? (

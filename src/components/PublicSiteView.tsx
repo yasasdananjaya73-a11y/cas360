@@ -1,4 +1,3 @@
-import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { useCallback, useEffect, useState } from 'react';
 import {
   INITIAL_CLIENTS,
@@ -12,7 +11,6 @@ import {
   buildRoutePath,
   fetchLiveCatalog,
   getEffectiveSlug,
-  getPageDisplayLabel,
   parsePathnameRoute,
   type CasmuraCatalogState,
 } from '../services/casmuraApi.ts';
@@ -26,7 +24,6 @@ import type {
   TechnicalDocument,
 } from '../types/casmura.ts';
 import { AutomationPage } from './AutomationPage.tsx';
-import { BrandLoader } from './BrandMark.tsx';
 import { CaseStudiesPage } from './CaseStudiesPage.tsx';
 import { ContactPage } from './ContactPage.tsx';
 import { CookieConsentBanner } from './CookieConsentBanner.tsx';
@@ -83,7 +80,6 @@ function readInitialProductTaxonomy(): ProductTaxonomyCategory | 'All' {
 }
 
 export function PublicSiteView() {
-  const prefersReduced = Boolean(useReducedMotion());
   const initialRoute =
     typeof window !== 'undefined'
       ? parsePathnameRoute(window.location.pathname)
@@ -105,20 +101,6 @@ export function PublicSiteView() {
   const [activeProductSlug] = useState<string | null>(initialRoute.productSlug);
   const [activeCaseStudySlug] = useState<string | null>(initialRoute.caseStudySlug);
 
-  // Full-viewport branded Casmura ring loader shown cleanly on every browser document load
-  const [pageLoading, setPageLoading] = useState<boolean>(true);
-  const [loadingTitle] = useState<string>(() => {
-    if (initialRoute.page === 'products' && initialRoute.productSlug) {
-      const matched = findProductBySlug(INITIAL_PRODUCTS, initialRoute.productSlug);
-      return getPageDisplayLabel('products', matched?.title);
-    }
-    if (initialRoute.page === 'case-studies' && initialRoute.caseStudySlug) {
-      const matched = findProjectBySlug(INITIAL_PROJECTS, initialRoute.caseStudySlug);
-      return getPageDisplayLabel('case-studies', matched?.title);
-    }
-    return getPageDisplayLabel(initialRoute.page);
-  });
-
   const [selectedProductModal, setSelectedProductModal] = useState<ProductItem | null>(
     null
   );
@@ -133,40 +115,25 @@ export function PublicSiteView() {
     useState<TechnicalDocument | null>(null);
   const [cookieSettingsOpen, setCookieSettingsOpen] = useState(false);
 
-  // Sync live backend-managed content from Cloudflare Worker API on mount
+  // Silently sync live backend-managed content on mount without blocking first paint
   useEffect(() => {
     let active = true;
-    const minRevealMs = prefersReduced ? 100 : 320;
-    const maxWaitMs = prefersReduced ? 320 : 850;
-    const startedAt = Date.now();
-    let revealed = false;
-
-    const finishInitialReveal = () => {
-      if (!active || revealed) return;
-      revealed = true;
-      setPageLoading(false);
-    };
-
-    const maxGuardTimer = window.setTimeout(finishInitialReveal, maxWaitMs);
-
     fetchLiveCatalog().then((liveCatalog) => {
-      if (!active) return;
-      setCatalog(liveCatalog);
-      const elapsed = Date.now() - startedAt;
-      const remaining = Math.max(0, minRevealMs - elapsed);
-      window.setTimeout(finishInitialReveal, remaining);
+      if (active) {
+        setCatalog(liveCatalog);
+      }
     });
-
     return () => {
       active = false;
-      window.clearTimeout(maxGuardTimer);
     };
-  }, [prefersReduced]);
+  }, []);
 
   // Synchronize Google SEO metadata, OpenGraph/Twitter social cards, canonical URL, and Schema.org JSON-LD
   useEffect(() => {
     const origin =
-      typeof window !== 'undefined' ? window.location.origin : 'https://casmura.netlify.app';
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : import.meta.env.VITE_SITE_URL || '';
     const activeProduct =
       currentPage === 'products' && activeProductSlug
         ? findProductBySlug(catalog.products, activeProductSlug)
@@ -302,29 +269,6 @@ export function PublicSiteView() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F3F1EC] text-[#00214A] antialiased selection:bg-[#C5A15B]/30 selection:text-[#00214A]">
-      {/* Full-Viewport Branded Ring Page-Transition Overlay */}
-      <AnimatePresence>
-        {pageLoading && (
-          <motion.div
-            key="casmura-page-loader"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: prefersReduced ? 0.12 : 0.24, ease: [0.22, 1, 0.36, 1] }}
-            className="fixed inset-0 z-[70] bg-[#00214A] flex flex-col items-center justify-center p-6 text-white"
-            aria-busy="true"
-            aria-live="polite"
-          >
-            <BrandLoader
-              theme="dark"
-              size="lg"
-              label={loadingTitle}
-              sublabel="Casmura Contract · Architectural Shading"
-            />
-          </motion.div>
-        )}
-      </AnimatePresence>
-
       <Header
         currentPage={currentPage}
         products={catalog.products}

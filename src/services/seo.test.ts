@@ -1,10 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {
-  INITIAL_PRODUCTS,
-  INITIAL_PROJECTS,
-  INITIAL_SITE_CONTENT,
-} from '../data/seedData.ts';
+import { INITIAL_SITE_CONTENT } from '../data/seedData.ts';
 import type { ProductItem, ProjectCaseStudy } from '../types/casmura.ts';
 import { buildPageSeoConfig } from './seo.ts';
 import {
@@ -13,15 +9,60 @@ import {
   injectSeoIntoHtmlTemplate,
 } from './staticHtmlSeo.ts';
 
-const ORIGIN = 'https://casmura.netlify.app';
+const ORIGIN = 'https://www.casmura-aws-test.example';
 
-test('buildPageSeoConfig generates Organization + WebSite JSON-LD on Home', () => {
+const SAMPLE_PRODUCTS: ProductItem[] = [
+  {
+    id: 'prod-1',
+    slug: 'wave-fold-blackout-drapery',
+    title: 'Wave-Fold Blackout Drapery',
+    category: 'Curtains',
+    taxonomyCategory: 'Indoor Curtains & Blinds',
+    subGroup: 'Drapery Systems',
+    application: 'Guest Suites & Villas',
+    flameRating: 'NFPA 701 / BS 5867',
+    motorization: 'Motorized / BMS',
+    shortDescription: 'Triple-pass acoustic blackout hospitality drapery engineered for oceanfront suites.',
+    fullDescription:
+      'Custom wave-fold blackout hospitality drapery with marine-grade coated tracks and acoustic lining.',
+    image: 'https://cdn.example.com/wave-fold-blackout.jpg',
+    gallery: ['https://cdn.example.com/wave-fold-blackout-2.jpg'],
+    featuredOnHome: true,
+    customOptions: ['Wave-Fold', 'Pinch Pleat'],
+    specs: [{ label: 'Light Blockage', value: '100% Blackout' }],
+    compatibleSystems: ['Somfy', 'Forest', 'KNX'],
+  },
+];
+
+const SAMPLE_PROJECTS: ProjectCaseStudy[] = [
+  {
+    id: 'proj-1',
+    slug: 'anantara-kihavah-villas',
+    title: 'Anantara Kihavah Villas',
+    clientBrand: 'Anantara Hotels',
+    location: 'Baa Atoll',
+    country: 'Maldives',
+    sector: 'Overwater Villas',
+    year: '2025',
+    systemCategory: 'CURTAIN',
+    systemsInstalled: ['Motorized Ripplefold Drapery', 'Coastal Sheer Systems'],
+    shortDescription: 'Overwater villa motorized blackout and UV-filtering sheer installations.',
+    challenge: 'High salt-mist corrosion and tropical glare across panoramic villa glass.',
+    solution: 'Installed marine-anodized silent tracks with FR blackout fabrics.',
+    scopeItems: ['68 Overwater & Beach Villas'],
+    image: 'https://cdn.example.com/anantara-project.jpg',
+    gallery: ['https://cdn.example.com/anantara-project-2.jpg'],
+    featuredOnHome: true,
+  },
+];
+
+test('buildPageSeoConfig generates Organization + WebSite JSON-LD on Home (including empty origin)', () => {
   const seo = buildPageSeoConfig({
     page: 'home',
     origin: ORIGIN,
     siteContent: INITIAL_SITE_CONTENT,
-    products: INITIAL_PRODUCTS,
-    projects: INITIAL_PROJECTS,
+    products: SAMPLE_PRODUCTS,
+    projects: SAMPLE_PROJECTS,
   });
 
   assert.equal(seo.canonicalPath, '/');
@@ -30,16 +71,27 @@ test('buildPageSeoConfig generates Organization + WebSite JSON-LD on Home', () =
   const graph = (seo.jsonLd['@graph'] as Array<Record<string, unknown>>) || [];
   assert.ok(graph.some((node) => node['@type'] === 'Organization'));
   assert.ok(graph.some((node) => node['@type'] === 'WebSite'));
+
+  const emptyOriginSeo = buildPageSeoConfig({
+    page: 'home',
+    origin: '',
+    siteContent: INITIAL_SITE_CONTENT,
+    products: [],
+    projects: [],
+  });
+  const emptyGraph = (emptyOriginSeo.jsonLd['@graph'] as Array<Record<string, unknown>>) || [];
+  const org = emptyGraph.find((node) => node['@type'] === 'Organization');
+  assert.equal(org?.url, '/');
 });
 
 test('buildPageSeoConfig generates automatic Product SEO and honors custom backend slug/SEO overrides', () => {
-  const autoProduct = INITIAL_PRODUCTS[0];
+  const autoProduct = SAMPLE_PRODUCTS[0];
   const autoSeo = buildPageSeoConfig({
     page: 'products',
     origin: ORIGIN,
     siteContent: INITIAL_SITE_CONTENT,
-    products: INITIAL_PRODUCTS,
-    projects: INITIAL_PROJECTS,
+    products: SAMPLE_PRODUCTS,
+    projects: SAMPLE_PROJECTS,
     activeProduct: autoProduct,
   });
 
@@ -65,8 +117,8 @@ test('buildPageSeoConfig generates automatic Product SEO and honors custom backe
     page: 'products',
     origin: ORIGIN,
     siteContent: INITIAL_SITE_CONTENT,
-    products: [...INITIAL_PRODUCTS, backendProduct],
-    projects: INITIAL_PROJECTS,
+    products: [...SAMPLE_PRODUCTS, backendProduct],
+    projects: SAMPLE_PROJECTS,
     activeProduct: backendProduct,
   });
 
@@ -80,13 +132,13 @@ test('buildPageSeoConfig generates automatic Product SEO and honors custom backe
 });
 
 test('buildPageSeoConfig generates automatic Case Study Article JSON-LD and honors custom backend fields', () => {
-  const autoProject = INITIAL_PROJECTS[0];
+  const autoProject = SAMPLE_PROJECTS[0];
   const autoSeo = buildPageSeoConfig({
     page: 'case-studies',
     origin: ORIGIN,
     siteContent: INITIAL_SITE_CONTENT,
-    products: INITIAL_PRODUCTS,
-    projects: INITIAL_PROJECTS,
+    products: SAMPLE_PRODUCTS,
+    projects: SAMPLE_PROJECTS,
     activeProject: autoProject,
   });
 
@@ -111,8 +163,8 @@ test('buildPageSeoConfig generates automatic Case Study Article JSON-LD and hono
     page: 'case-studies',
     origin: ORIGIN,
     siteContent: INITIAL_SITE_CONTENT,
-    products: INITIAL_PRODUCTS,
-    projects: [...INITIAL_PROJECTS, backendProject],
+    products: SAMPLE_PRODUCTS,
+    projects: [...SAMPLE_PROJECTS, backendProject],
     activeProject: backendProject,
   });
 
@@ -129,15 +181,15 @@ test('buildPageSeoConfig produces CollectionPage ItemList for Products & Case St
     page: 'products',
     origin: ORIGIN,
     siteContent: INITIAL_SITE_CONTENT,
-    products: INITIAL_PRODUCTS,
-    projects: INITIAL_PROJECTS,
+    products: SAMPLE_PRODUCTS,
+    projects: SAMPLE_PROJECTS,
   });
   const casesIndexSeo = buildPageSeoConfig({
     page: 'case-studies',
     origin: ORIGIN,
     siteContent: INITIAL_SITE_CONTENT,
-    products: INITIAL_PRODUCTS,
-    projects: INITIAL_PROJECTS,
+    products: SAMPLE_PRODUCTS,
+    projects: SAMPLE_PROJECTS,
   });
 
   const pGraph = (productsIndexSeo.jsonLd['@graph'] as Array<Record<string, unknown>>) || [];
@@ -151,8 +203,8 @@ test('buildAllStaticSeoPages breaks every main, product, and case study page int
   const pages = buildAllStaticSeoPages(
     ORIGIN,
     INITIAL_SITE_CONTENT,
-    INITIAL_PRODUCTS,
-    INITIAL_PROJECTS
+    SAMPLE_PRODUCTS,
+    SAMPLE_PROJECTS
   );
 
   const outputPaths = new Set(pages.map((p) => p.outputRelPath));
@@ -161,14 +213,14 @@ test('buildAllStaticSeoPages breaks every main, product, and case study page int
   assert.ok(outputPaths.has('case-studies/index.html'));
   assert.ok(outputPaths.has('automation/index.html'));
   assert.ok(outputPaths.has('contact/index.html'));
-  assert.ok(outputPaths.has(`products/${INITIAL_PRODUCTS[0].slug}/index.html`));
-  assert.ok(outputPaths.has(`case-studies/${INITIAL_PROJECTS[0].slug}/index.html`));
-  assert.equal(pages.length, 5 + INITIAL_PRODUCTS.length + INITIAL_PROJECTS.length);
+  assert.ok(outputPaths.has(`products/${SAMPLE_PRODUCTS[0].slug}/index.html`));
+  assert.ok(outputPaths.has(`case-studies/${SAMPLE_PROJECTS[0].slug}/index.html`));
+  assert.equal(pages.length, 5 + SAMPLE_PRODUCTS.length + SAMPLE_PROJECTS.length);
 
   const sampleTemplate =
     '<!doctype html><html><head><title>Old</title><meta name="description" content="old" /></head><body><div id="root"></div></body></html>';
   const casePage = pages.find(
-    (p) => p.outputRelPath === `case-studies/${INITIAL_PROJECTS[0].slug}/index.html`
+    (p) => p.outputRelPath === `case-studies/${SAMPLE_PROJECTS[0].slug}/index.html`
   )!;
   const rendered = injectSeoIntoHtmlTemplate(
     sampleTemplate,
@@ -177,11 +229,13 @@ test('buildAllStaticSeoPages breaks every main, product, and case study page int
     casePage.noscriptHtml
   );
 
-  assert.ok(rendered.includes(`<link rel="canonical" href="${ORIGIN}/case-studies/${INITIAL_PROJECTS[0].slug}" />`));
+  assert.ok(
+    rendered.includes(`<link rel="canonical" href="${ORIGIN}/case-studies/${SAMPLE_PROJECTS[0].slug}" />`)
+  );
   assert.ok(rendered.includes('id="casmura-seo-jsonld"'));
   assert.ok(rendered.includes('<noscript>'));
 
   const sitemap = generateSitemapXml(ORIGIN, pages);
-  assert.ok(sitemap.includes(`<loc>${ORIGIN}/products/${INITIAL_PRODUCTS[0].slug}</loc>`));
-  assert.ok(sitemap.includes(`<loc>${ORIGIN}/case-studies/${INITIAL_PROJECTS[0].slug}</loc>`));
+  assert.ok(sitemap.includes(`<loc>${ORIGIN}/products/${SAMPLE_PRODUCTS[0].slug}</loc>`));
+  assert.ok(sitemap.includes(`<loc>${ORIGIN}/case-studies/${SAMPLE_PROJECTS[0].slug}</loc>`));
 });

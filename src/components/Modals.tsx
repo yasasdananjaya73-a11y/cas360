@@ -220,7 +220,7 @@ export function ProductSpecModal({
                     <span className="font-semibold text-[#8C6B2D]">{product.flameRating}</span>
                   </div>
                 </div>
-                <p className="text-sm sm:text-[15px] leading-relaxed text-slate-700">
+                <p className="text-sm sm:text-[15px] leading-relaxed text-slate-700 casmura-prose-justify">
                   {product.fullDescription}
                 </p>
               </div>
@@ -473,13 +473,13 @@ export function ProjectDetailModal({
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#8C6B2D]">
                     01 · Architectural Requirement
                   </p>
-                  <p className="text-sm leading-relaxed text-slate-700">{project.challenge}</p>
+                  <p className="text-sm leading-relaxed text-slate-700 casmura-prose-justify">{project.challenge}</p>
                 </div>
                 <div className="bg-white rounded-xl border border-[#00214A]/10 p-5 sm:p-6 space-y-2.5 shadow-xs">
                   <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#00214A]">
                     02 · Engineered Contract Solution
                   </p>
-                  <p className="text-sm leading-relaxed text-slate-700">{project.solution}</p>
+                  <p className="text-sm leading-relaxed text-slate-700 casmura-prose-justify">{project.solution}</p>
                 </div>
               </div>
 
@@ -521,7 +521,7 @@ export function ProjectDetailModal({
                     <Quote className="w-3.5 h-3.5" />
                     <span>Client Feedback</span>
                   </div>
-                  <p className="text-sm sm:text-[15px] italic text-white/90 leading-relaxed">
+                  <p className="text-sm sm:text-[15px] italic text-white/90 leading-relaxed casmura-prose-justify">
                     &ldquo;{project.clientFeedback}&rdquo;
                   </p>
                 </div>

@@ -10,17 +10,6 @@ export interface MarqueeLogoItem {
   subtitle?: string;
 }
 
-const DEFAULT_CLIENT_LOGOS: MarqueeLogoItem[] = [
-  { id: 'soneva-fushi', name: 'Soneva Fushi', src: '/assets/clients/soneva-fushi.png' },
-  { id: 'niva-kuramathi', name: 'Niva Kuramathi Maldives', src: '/assets/clients/niva-kuramathi.png' },
-  { id: 'le-meridien', name: 'Le Méridien Maldives Resort & Spa', src: '/assets/clients/le-meridien.png' },
-  { id: 'cinnamon-dhonveli', name: 'Cinnamon Dhonveli Maldives', src: '/assets/clients/cinnamon-dhonveli.png' },
-  { id: 'outrigger-maldives', name: 'Outrigger Maldives Maafushivaru Resort', src: '/assets/clients/outrigger-maldives.png' },
-  { id: 'anantara-kihavah', name: 'Anantara Kihavah Maldives Villas', src: '/assets/clients/anantara-kihavah.png' },
-  { id: 'centara-grand', name: 'Centara Grand Lagoon Maldives', src: '/assets/clients/centara-grand.png' },
-  { id: 'conrad-maldives', name: 'Conrad Maldives Rangali Island', src: '/assets/clients/conrad-maldives.png' },
-];
-
 // Constant luxury scroll speeds in pixels/second — never accelerates when more logos are added
 const ROW_ONE_SPEED_PX_PER_SEC = 95;
 const ROW_TWO_SPEED_PX_PER_SEC = 82;
@@ -94,16 +83,18 @@ export function ClientLogoMarquee({
           src: c.logoSrc,
           subtitle: c.subtitle,
         }))
-      : DEFAULT_CLIENT_LOGOS;
+      : [];
 
   // Ensure smooth seamless looping even with fewer than 6 uploaded client logos
   const paddedLogos: MarqueeLogoItem[] =
-    normalizedLogos.length >= 6
-      ? normalizedLogos
-      : [
-          ...normalizedLogos,
-          ...normalizedLogos.map((l, idx) => ({ ...l, id: `${l.id}-dup-${idx}` })),
-        ];
+    normalizedLogos.length === 0
+      ? []
+      : normalizedLogos.length >= 6
+        ? normalizedLogos
+        : [
+            ...normalizedLogos,
+            ...normalizedLogos.map((l, idx) => ({ ...l, id: `${l.id}-dup-${idx}` })),
+          ];
 
   const half = Math.max(1, Math.floor(paddedLogos.length / 2));
   const rowTwoLogos: MarqueeLogoItem[] = [
@@ -147,6 +138,10 @@ export function ClientLogoMarquee({
     '--marquee-duration-right': `${rowTwoDurationSec}s`,
   } as CSSProperties;
 
+  if (normalizedLogos.length === 0) {
+    return null;
+  }
+
   return (
     <section
       aria-labelledby="valued-clients-heading"
@@ -164,7 +159,7 @@ export function ClientLogoMarquee({
           </EditorialReveal>
           <ArchitecturalRule className="w-14 h-[1.5px] bg-[#C5A15B] mx-auto" />
           <EditorialReveal delay={0.1}>
-            <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed">
+            <p className="text-sm sm:text-[15px] text-slate-600 leading-relaxed [text-wrap:balance]">
               {subheading}
             </p>
           </EditorialReveal>

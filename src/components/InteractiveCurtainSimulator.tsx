@@ -604,7 +604,7 @@ export function InteractiveCurtainSimulator({
 
         {/* Footer Disclaimer & Direct Enquiry CTA */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-white/10">
-          <p className="text-[11px] text-white/75 leading-snug">
+          <p className="text-[11px] text-white/75 leading-snug casmura-prose-justify">
             Interactive demonstration of drapery shading & daylight control. Actual optical
             transmission varies by specified fabric openness and glazing.
           </p>
